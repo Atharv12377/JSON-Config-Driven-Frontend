@@ -1,0 +1,87 @@
+{
+  "flowId": "hotel-booking",
+  "flowTitle": "Hotel Booking",
+  "submitEndpoint": "/api/mock/hotels",
+  "steps": [
+    {
+      "stepId": "destination",
+      "title": "Where are you staying?",
+      "fields": [
+        {
+          "fieldId": "city",
+          "fieldType": "text",
+          "label": "City or Hotel Name",
+          "placeholder": "e.g. Paris, France",
+          "required": true,
+          "minLength": 2
+        }
+      ],
+      "transitions": [
+        { "target": "stay-dates" }
+      ]
+    },
+    {
+      "stepId": "stay-dates",
+      "title": "When are you staying?",
+      "fields": [
+        {
+          "fieldId": "checkIn",
+          "fieldType": "date",
+          "label": "Check-In Date",
+          "required": true
+        },
+        {
+          "fieldId": "checkOut",
+          "fieldType": "date",
+          "label": "Check-Out Date",
+          "required": true
+        }
+      ],
+      "transitions": [
+        { "target": "room-details" }
+      ]
+    },
+    {
+      "stepId": "room-details",
+      "title": "Room preferences",
+      "fields": [
+        {
+          "fieldId": "roomType",
+          "fieldType": "dropdown",
+          "label": "Room Type",
+          "required": true,
+          "options": [
+            { "value": "standard", "label": "Standard Room" },
+            { "value": "deluxe", "label": "Deluxe Room" },
+            { "value": "suite", "label": "Suite" },
+            { "value": "family", "label": "Family Room" }
+          ]
+        },
+        {
+          "fieldId": "guests",
+          "fieldType": "stepper",
+          "label": "Number of Guests",
+          "min": 1,
+          "max": 6,
+          "defaultValue": 1,
+          "required": true
+        }
+      ],
+      "transitions": [
+        { "target": "summary" }
+      ]
+    },
+    {
+      "stepId": "summary",
+      "title": "Review your booking",
+      "fields": [
+        {
+          "fieldId": "summary",
+          "fieldType": "summary",
+          "label": "Booking Summary"
+        }
+      ],
+      "transitions": []
+    }
+  ]
+}
