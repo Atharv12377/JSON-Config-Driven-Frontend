@@ -1,0 +1,138 @@
+{
+  "flowId": "flight-booking",
+  "flowTitle": "Flight Booking",
+  "submitEndpoint": "/api/mock/flights",
+  "steps": [
+    {
+      "stepId": "trip-type",
+      "title": "What kind of trip?",
+      "fields": [
+        {
+          "fieldId": "tripType",
+          "fieldType": "radio",
+          "label": "Trip Type",
+          "required": true,
+          "options": [
+            { "value": "one-way", "label": "One-Way" },
+            { "value": "round-trip", "label": "Round-Trip" }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "condition": { "field": "tripType", "operator": "eq", "value": "round-trip" },
+          "target": "route"
+        },
+        {
+          "target": "route"
+        }
+      ]
+    },
+    {
+      "stepId": "route",
+      "title": "Where are you flying?",
+      "fields": [
+        {
+          "fieldId": "origin",
+          "fieldType": "text",
+          "label": "From (City or Airport)",
+          "placeholder": "e.g. London Heathrow",
+          "required": true,
+          "minLength": 2
+        },
+        {
+          "fieldId": "destination",
+          "fieldType": "text",
+          "label": "To (City or Airport)",
+          "placeholder": "e.g. New York JFK",
+          "required": true,
+          "minLength": 2
+        }
+      ],
+      "transitions": [
+        {
+          "condition": { "field": "tripType", "operator": "eq", "value": "round-trip" },
+          "target": "travel-dates-return"
+        },
+        {
+          "target": "travel-dates-oneway"
+        }
+      ]
+    },
+    {
+      "stepId": "travel-dates-oneway",
+      "title": "When do you fly?",
+      "fields": [
+        {
+          "fieldId": "departureDate",
+          "fieldType": "date",
+          "label": "Departure Date",
+          "required": true
+        }
+      ],
+      "transitions": [
+        { "target": "passenger-details" }
+      ]
+    },
+    {
+      "stepId": "travel-dates-return",
+      "title": "When do you fly?",
+      "fields": [
+        {
+          "fieldId": "departureDate",
+          "fieldType": "date",
+          "label": "Departure Date",
+          "required": true
+        },
+        {
+          "fieldId": "returnDate",
+          "fieldType": "date",
+          "label": "Return Date",
+          "required": true
+        }
+      ],
+      "transitions": [
+        { "target": "passenger-details" }
+      ]
+    },
+    {
+      "stepId": "passenger-details",
+      "title": "Who's travelling?",
+      "fields": [
+        {
+          "fieldId": "adults",
+          "fieldType": "stepper",
+          "label": "Adults",
+          "min": 1,
+          "max": 9,
+          "defaultValue": 1,
+          "required": true
+        },
+        {
+          "fieldId": "children",
+          "fieldType": "stepper",
+          "label": "Children (2–11)",
+          "min": 0,
+          "max": 8,
+          "defaultValue": 0,
+          "required": false
+        }
+      ],
+      "transitions": [
+        { "target": "summary" }
+      ]
+    },
+    {
+      "stepId": "summary",
+      "title": "Review your booking",
+      "fields": [
+        {
+          "fieldId": "summary",
+          "fieldType": "summary",
+          "label": "Booking Summary"
+        }
+      ],
+      "transitions": []
+    }
+  ]
+}
