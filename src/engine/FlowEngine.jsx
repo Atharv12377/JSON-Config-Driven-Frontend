@@ -1,0 +1,106 @@
+'use client';
+
+import Link from 'next/link';
+import { useFlowState } from './useFlowState';
+import { TextField } from '../components/TextField';
+import { DropdownField } from '../components/DropdownField';
+import { DateField } from '../components/DateField';
+import { RadioGroupField } from '../components/RadioGroupField';
+import { NumberStepperField } from '../components/NumberStepperField';
+import { SummaryField } from '../components/SummaryField';
+
+const FIELD_REGISTRY = {
+  text: TextField,
+  dropdown: DropdownField,
+  date: DateField,
+  radio: RadioGroupField,
+  stepper: NumberStepperField,
+  summary: SummaryField,
+};
+
+export function FlowEngine({ config }) {
+  const {
+    currentStep, formData, errors, history, isSubmitted, isSubmitting,
+    submitError, updateField, goNext, goBack, submit,
+  } = useFlowState(config);
+
+  if (!currentStep) {
+    return <div className="flow-page-error" role="alert">The current step is missing from this booking configuration.</div>;
+  }
+
+  if (isSubmitted) {
+    return (
+      <section className="engine-confirmed" aria-live="polite">
+        <div className="confirmed-check" aria-label="Request accepted" />
+        <h2 className="confirmed-title">Booking request received</h2>
+        <p className="confirmed-sub">
+          Your {config.flowTitle.toLowerCase()} request was accepted by the demo API.
+          This prototype does not make a real reservation or process a payment.
+        </p>
+        <hr className="confirmed-divider" />
+        <p className="confirmed-summary-label">Request summary</p>
+        <div className="confirmed-summary"><SummaryField config={config} formData={formData} /></div>
+        <div className="confirmation-actions">
+          <Link href="/" className="btn btn--primary">Back to all flows <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+    );
+  }
+
+  const stepIndex = config.steps.findIndex((step) => step.stepId === currentStep.stepId);
+  const totalSteps = config.steps.length;
+  const isSummary = currentStep.fields.some((field) => field.fieldType === 'summary');
+
+  return (
+    <section className="engine-wrapper" aria-labelledby="engine-step-title">
+      <div className="engine-steps-indicator" role="progressbar" aria-valuenow={stepIndex + 1} aria-valuemin={1} aria-valuemax={totalSteps} aria-label={`Step ${stepIndex + 1} of ${totalSteps}`}>
+        {config.steps.map((step, index) => {
+          let className = 'engine-step-dot';
+          if (index < stepIndex) className += ' engine-step-dot--done';
+          if (index === stepIndex) className += ' engine-step-dot--active';
+          return <span key={step.stepId} className={className} />;
+        })}
+      </div>
+
+      <p className="engine-step-counter">Step {stepIndex + 1} of {totalSteps}</p>
+      <h2 className="engine-step-title" id="engine-step-title">{currentStep.title}</h2>
+
+      <div className="engine-fields">
+        {currentStep.fields.map((field) => {
+          const Component = FIELD_REGISTRY[field.fieldType];
+          if (!Component) {
+            return <div key={field.fieldId} className="field-unknown" role="alert">Unsupported field type: <code>{field.fieldType}</code></div>;
+          }
+          if (field.fieldType === 'summary') {
+            return <Component key={field.fieldId} config={config} formData={formData} />;
+          }
+          return (
+            <Component
+              key={field.fieldId}
+              field={field}
+              value={formData[field.fieldId]}
+              onChange={updateField}
+              error={errors[field.fieldId]}
+              formData={formData}
+            />
+          );
+        })}
+      </div>
+
+      {submitError && <p className="field-error flow-submit-error" role="alert">{submitError}</p>}
+      <div className="engine-nav-divider" />
+      <div className="engine-nav">
+        {history.length > 0 && <button type="button" className="btn btn--secondary" onClick={goBack} id="btn-back" disabled={isSubmitting}>Back</button>}
+        <div className="engine-nav-right">
+          {isSummary ? (
+            <button type="button" className="btn btn--confirm" onClick={submit} id="btn-confirm" disabled={isSubmitting}>
+              {isSubmitting ? 'Submitting…' : 'Submit booking request'}
+            </button>
+          ) : (
+            <button type="button" className="btn btn--primary" onClick={goNext} id="btn-next">Continue</button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

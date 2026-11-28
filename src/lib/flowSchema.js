@@ -1,0 +1,101 @@
+import { z } from 'zod';
+
+const optionSchema = z.object({
+  value: z.union([z.string(), z.number()]),
+  label: z.string().min(1),
+});
+
+const conditionSchema = z.object({
+  field: z.string().min(1),
+  operator: z.enum(['eq', 'neq', 'gt', 'lt']),
+  value: z.union([z.string(), z.number(), z.boolean()]),
+});
+
+const fieldSchema = z.object({
+  fieldId: z.string().min(1),
+  fieldType: z.enum(['text', 'dropdown', 'date', 'radio', 'stepper', 'summary']),
+  label: z.string().min(1),
+  placeholder: z.string().optional(),
+  required: z.boolean().optional().default(false),
+  options: z.array(optionSchema).optional(),
+  minLength: z.number().int().nonnegative().optional(),
+  maxLength: z.number().int().positive().optional(),
+  min: z.number().optional(),
+  max: z.number().optional(),
+  defaultValue: z.union([z.string(), z.number(), z.boolean()]).optional(),
+  pattern: z.string().optional(),
+  minDate: z.string().optional(),
+  afterField: z.string().optional(),
+}).superRefine((field, ctx) => {
+  if (['dropdown', 'radio'].includes(field.fieldType) && (!field.options || field.options.length === 0)) {
+    ctx.addIssue({ code: 'custom', message: `${field.fieldId} requires at least one option.`, path: ['options'] });
+  }
+  if (field.min !== undefined && field.max !== undefined && field.min > field.max) {
+    ctx.addIssue({ code: 'custom', message: `${field.fieldId} has min greater than max.`, path: ['max'] });
+  }
+  if (field.pattern) {
+    try { new RegExp(field.pattern); } catch {
+      ctx.addIssue({ code: 'custom', message: `${field.fieldId} has an invalid regular expression.`, path: ['pattern'] });
+    }
+  }
+});
+
+const transitionSchema = z.object({
+  condition: conditionSchema.optional(),
+  target: z.string().min(1),
+});
+
+const stepSchema = z.object({
+  stepId: z.string().min(1),
+  title: z.string().min(1),
+  fields: z.array(fieldSchema).min(1),
+  transitions: z.array(transitionSchema),
+});
+
+export const flowConfigSchema = z.object({
+  flowId: z.string().min(1),
+  flowTitle: z.string().min(1),
+  description: z.string().max(240).optional(),
+  submitEndpoint: z.string().startsWith('/api/'),
+  steps: z.array(stepSchema).min(1),
+}).superRefine((config, ctx) => {
+  const stepIds = new Set();
+  const fieldIds = new Set();
+
+  config.steps.forEach((step, stepIndex) => {
+    if (stepIds.has(step.stepId)) {
+      ctx.addIssue({ code: 'custom', message: `Duplicate stepId: ${step.stepId}`, path: ['steps', stepIndex, 'stepId'] });
+    }
+    stepIds.add(step.stepId);
+
+    step.fields.forEach((field, fieldIndex) => {
+      // A field may be repeated across mutually exclusive steps (e.g. departureDate).
+      const key = `${step.stepId}:${field.fieldId}`;
+      if (fieldIds.has(key)) {
+        ctx.addIssue({ code: 'custom', message: `Duplicate fieldId ${field.fieldId} in ${step.stepId}`, path: ['steps', stepIndex, 'fields', fieldIndex, 'fieldId'] });
+      }
+      fieldIds.add(key);
+    });
+  });
+
+  const allFields = new Set(config.steps.flatMap((step) => step.fields.map((field) => field.fieldId)));
+  config.steps.forEach((step, stepIndex) => {
+    step.fields.forEach((field, fieldIndex) => {
+      if (field.afterField && !allFields.has(field.afterField)) {
+        ctx.addIssue({ code: 'custom', message: `afterField "${field.afterField}" does not exist.`, path: ['steps', stepIndex, 'fields', fieldIndex, 'afterField'] });
+      }
+    });
+    step.transitions.forEach((transition, transitionIndex) => {
+      if (!stepIds.has(transition.target)) {
+        ctx.addIssue({ code: 'custom', message: `Transition target "${transition.target}" does not exist.`, path: ['steps', stepIndex, 'transitions', transitionIndex, 'target'] });
+      }
+      if (transition.condition && !allFields.has(transition.condition.field)) {
+        ctx.addIssue({ code: 'custom', message: `Condition field "${transition.condition.field}" does not exist.`, path: ['steps', stepIndex, 'transitions', transitionIndex, 'condition', 'field'] });
+      }
+    });
+  });
+});
+
+export function validateFlowConfig(config) {
+  return flowConfigSchema.parse(config);
+}

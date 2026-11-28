@@ -1,0 +1,119 @@
+{
+  "flowId": "movie-booking",
+  "flowTitle": "Movie Booking",
+  "submitEndpoint": "/api/mock/movies",
+  "steps": [
+    {
+      "stepId": "pick-movie",
+      "title": "What would you like to watch?",
+      "fields": [
+        {
+          "fieldId": "movie",
+          "fieldType": "dropdown",
+          "label": "Select a Movie",
+          "required": true,
+          "options": [
+            { "value": "interstellar",      "label": "Interstellar (2h49m)" },
+            { "value": "dune-2",            "label": "Dune: Part Two (2h46m)" },
+            { "value": "oppenheimer",       "label": "Oppenheimer (3h)" },
+            { "value": "inside-out-2",      "label": "Inside Out 2 (1h40m)" },
+            { "value": "deadpool-wolverine","label": "Deadpool & Wolverine (2h7m)" }
+          ]
+        },
+        {
+          "fieldId": "format",
+          "fieldType": "radio",
+          "label": "Format",
+          "required": true,
+          "options": [
+            { "value": "standard", "label": "Standard" },
+            { "value": "imax",     "label": "IMAX" },
+            { "value": "4dx",      "label": "4DX" }
+          ]
+        }
+      ],
+      "transitions": [
+        { "target": "pick-showtime" }
+      ]
+    },
+    {
+      "stepId": "pick-showtime",
+      "title": "Choose a date and showtime",
+      "fields": [
+        {
+          "fieldId": "showDate",
+          "fieldType": "date",
+          "label": "Show Date",
+          "required": true
+        },
+        {
+          "fieldId": "showtime",
+          "fieldType": "dropdown",
+          "label": "Showtime",
+          "required": true,
+          "options": [
+            { "value": "10:00", "label": "10:00 AM — Morning" },
+            { "value": "13:30", "label": "01:30 PM — Afternoon" },
+            { "value": "17:00", "label": "05:00 PM — Early Evening" },
+            { "value": "20:30", "label": "08:30 PM — Night" },
+            { "value": "23:00", "label": "11:00 PM — Late Night" }
+          ]
+        }
+      ],
+      "transitions": [
+        { "target": "pick-seats" }
+      ]
+    },
+    {
+      "stepId": "pick-seats",
+      "title": "How many tickets?",
+      "fields": [
+        {
+          "fieldId": "adults",
+          "fieldType": "stepper",
+          "label": "Adult Tickets",
+          "min": 1,
+          "max": 10,
+          "defaultValue": 1,
+          "required": true
+        },
+        {
+          "fieldId": "children",
+          "fieldType": "stepper",
+          "label": "Child Tickets (under 12)",
+          "min": 0,
+          "max": 8,
+          "defaultValue": 0,
+          "required": false
+        },
+        {
+          "fieldId": "seatPreference",
+          "fieldType": "dropdown",
+          "label": "Seat Preference",
+          "required": true,
+          "options": [
+            { "value": "any",   "label": "No Preference" },
+            { "value": "front", "label": "Front Rows (rows 1–5)" },
+            { "value": "mid",   "label": "Middle Rows (rows 6–12)" },
+            { "value": "back",  "label": "Back Rows (rows 13+)" }
+          ]
+        }
+      ],
+      "transitions": [
+        { "target": "summary" }
+      ]
+    },
+    {
+      "stepId": "summary",
+      "title": "Review your booking",
+      "fields": [
+        {
+          "fieldId": "summary",
+          "fieldType": "summary",
+          "label": "Booking Summary"
+        }
+      ],
+      "transitions": []
+    }
+  ]
+}
