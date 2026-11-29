@@ -29,9 +29,19 @@ export async function readBookings() {
 
 export async function getAvailability(flowId, field, values) {
   if (!flowId || !field) throw new BookingError(400, 'Provide a flow ID and resource field.');
-  const rules = getFlowConfigById(flowId)?.config.bookingRules;
+  const config = getFlowConfigById(flowId)?.config;
+  const rules = config?.bookingRules;
   if (!rules || rules.resourceField !== field) throw new BookingError(404, 'Booking resource not found.');
-  const scopeKey = JSON.stringify(scopeFor(rules.scopeFields, values));
+  const scope = scopeFor(rules.scopeFields, values);
+  const scopeData = Object.fromEntries(scope);
+  const fields = config.steps.flatMap((step) => step.fields);
+  for (const [key] of scope) {
+    const matchingFields = fields.filter(({ fieldId }) => fieldId === key);
+    if (matchingFields.every((field) => Object.keys(validateStep([field], scopeData)).length > 0)) {
+      throw new BookingError(400, `Invalid availability value for ${key}.`);
+    }
+  }
+  const scopeKey = JSON.stringify(scope);
   await connectDb();
   const rows = await Usage.find({ flowId, resourceField: field, scopeKey }).select('resource used').lean();
   return Object.fromEntries(rows.map(({ resource, used }) => [resource, used]));

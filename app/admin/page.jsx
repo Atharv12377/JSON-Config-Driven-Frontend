@@ -33,7 +33,8 @@ export default async function AdminPage() {
               <thead><tr><th>Reference</th><th>Flow</th><th>Resource</th><th>Units</th><th>Created (UTC)</th></tr></thead>
               <tbody>{bookings.map((booking) => (
                 <tr key={booking.reference}><td>{booking.reference}</td><td>{booking.flowId}</td>
-                  <td>{booking.resource}</td><td>{booking.units}</td><td>{booking.createdAt}</td></tr>
+                  <td>{booking.resource ?? 'Form submission'}</td><td>{booking.units ?? '—'}</td>
+                  <td>{booking.createdAt.toISOString()}</td></tr>
               ))}</tbody>
             </table>
           </div>
@@ -58,7 +59,7 @@ export default async function AdminPage() {
           ))}
         </div>
       </section>
-      <div className="admin-notice"><span>i</span><p><strong>Development prototype</strong> Configurations created here are saved as JSON files in <code>src/configs</code>. Before deploying to serverless hosting, connect persistent storage (such as MongoDB) and protect admin APIs with authentication.</p></div>
+      <div className="admin-notice"><span>i</span><p>Configurations are stored in <code>src/configs</code>. Bookings are stored in MongoDB.</p></div>
     </main>
   );
 }

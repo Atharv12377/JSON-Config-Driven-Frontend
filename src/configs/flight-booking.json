@@ -1,7 +1,7 @@
 {
   "flowId": "flight-booking",
   "flowTitle": "Flight Booking",
-  "submitEndpoint": "/api/mock/flights",
+  "submitEndpoint": "/api/bookings",
   "steps": [
     {
       "stepId": "trip-type",

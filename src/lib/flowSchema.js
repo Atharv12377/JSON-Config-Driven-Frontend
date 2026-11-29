@@ -135,5 +135,7 @@ export const flowConfigSchema = z.object({
 });
 
 export function validateFlowConfig(config) {
-  return flowConfigSchema.parse(config);
+  const parsed = flowConfigSchema.parse(config);
+  if (parsed.submitEndpoint.startsWith('/api/mock/')) parsed.submitEndpoint = '/api/bookings';
+  return parsed;
 }

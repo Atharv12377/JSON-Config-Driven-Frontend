@@ -44,6 +44,7 @@ describe('booking store with MongoDB', { skip: !testUri && 'Set MONGODB_TEST_URI
 
   test('server rejects invalid answers and over-capacity requests', async () => {
     await assert.rejects(saveBooking('salon-booking', { ...slot, provider: 'Unknown' }), { status: 400 });
+    await assert.rejects(getAvailability('salon-booking', 'slot', { ...slot, provider: 'Unknown' }), { status: 400 });
     await assert.rejects(saveBooking('class-booking', { subject: 'French', session: 'sun-11', seats: 7 }), { status: 409 });
     assert.deepEqual(await getAvailability('class-booking', 'session', { subject: 'French' }), {});
   });

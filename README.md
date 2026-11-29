@@ -9,11 +9,11 @@ A Next.js App Router application with a modern, minimal white interface and subt
 - Reusable fields: text, dropdown, date, radio, numeric stepper and summary
 - Conditional step routing with history/back navigation and preserved form state
 - Per-flow Zustand store
-- File-backed reservations, scoped availability, and server-side conflict checks
-- Salon, class, hotel, and cinema booking examples, plus a flight form that uses the mock API
+- MongoDB-backed reservations, scoped availability, and atomic capacity checks
+- Salon, class, hotel, and cinema booking examples, plus a flight form without inventory
 - Responsive landing page, booking-flow layouts and demo confirmation screen
 
-For production setup, admin credentials, and the five-minute walkthrough, see the [demo guide](docs/BOOKING_DEMO.md). The [architecture note](docs/BOOKING_ARCHITECTURE.md) explains how JSON drives the UI and booking APIs.
+For MongoDB setup, admin credentials, API examples, and the five-minute walkthrough, see the [run guide](docs/RUN.md). The [backend plan](docs/BACKEND_PLAN.md) covers the data model and capacity checks.
 
 ## Requirements
 
@@ -21,6 +21,8 @@ For production setup, admin credentials, and the five-minute walkthrough, see th
 - npm
 
 ## Run locally
+
+Configure MongoDB and `.env.local` using the [run guide](docs/RUN.md) before submitting bookings.
 
 ```bash
 npm install
@@ -41,7 +43,7 @@ npm run build
 
 ```text
 app/
-  api/mock/[resource]/route.js   # Demo submission endpoint
+  api/bookings/route.js          # Validated booking submissions
   flow/[flowId]/page.jsx         # Server route; validates config before render
   globals.css                   # Shared styles
   layout.jsx                    # Root layout and metadata
@@ -75,7 +77,7 @@ The visual builder lets a non-technical user create a flow by entering a name, a
 
 The upload page accepts a file or pasted JSON. Publishing returns the public page and an embed snippet. The visual builder covers linear forms. Use JSON upload for conditional transitions and booking rules.
 
-Run the demo on one writable Node.js server. Configs and reservations use local files. The [demo guide](docs/BOOKING_DEMO.md) explains the inventory and hosting limits.
+Bookings use MongoDB. Config upload and deletion still require a writable `src/configs` directory.
 
 ### Admin routes
 

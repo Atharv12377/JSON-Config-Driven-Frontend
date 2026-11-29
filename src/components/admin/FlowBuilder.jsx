@@ -87,7 +87,7 @@ export function FlowBuilder() {
         transitions: nextStep ? [{ target: slugify(nextStep.stepId) || `step-${stepIndex + 2}` }] : [],
       };
     });
-    return { flowId, flowTitle: title.trim(), ...(description.trim() ? { description: description.trim() } : {}), submitEndpoint: '/api/mock/booking', steps: normalizedSteps };
+    return { flowId, flowTitle: title.trim(), ...(description.trim() ? { description: description.trim() } : {}), submitEndpoint: '/api/bookings', steps: normalizedSteps };
   }
 
   async function saveFlow(event) {
