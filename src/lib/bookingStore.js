@@ -32,6 +32,11 @@ export async function readBookings() {
   return Booking.find().sort({ createdAt: -1 }).lean();
 }
 
+export async function hasBookings(flowId) {
+  await connectDb();
+  return Boolean(await Booking.exists({ flowId, resourceKey: { $exists: true } }));
+}
+
 export async function getAvailability(flowId, query) {
   if (!flowId) throw new BookingError(400, 'Provide a flow ID.');
   const config = getFlowConfigById(flowId)?.config;
