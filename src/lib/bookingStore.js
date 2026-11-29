@@ -72,7 +72,7 @@ export function validatedBooking(config, answers, now) {
   const selected = config.availability && bookingChoices(config, answers, now)
     .find((choice) => choice.value === answers[resourceField] && choice.capacity !== null);
   if (selected && Number.isSafeInteger(units) && units > selected.capacity) throw conflict();
-  const errors = validateStep(fields, answers);
+  const errors = validateStep(fields, answers, undefined, now);
   if (Object.keys(errors).length) throw new BookingError(400, Object.values(errors)[0]);
   const data = Object.fromEntries(fields.filter(({ fieldId }) => Object.hasOwn(answers, fieldId))
     .map(({ fieldId, fieldType }) => [fieldId, fieldType === 'stepper' ? Number(answers[fieldId]) : answers[fieldId]]));

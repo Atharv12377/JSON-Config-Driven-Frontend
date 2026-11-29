@@ -75,6 +75,8 @@ The normal test run skips the MongoDB integration suite when this variable is un
 
 ## 4. Five-minute browser demo
 
+For the v2 editor walkthrough and the Atlas cutover, see [Config upgrade](CONFIG_UPGRADE.md). The class and cinema examples use fixed dates. Update expired events in a fresh copy of the sample before demoing.
+
 1. Open the marketplace and choose **Glow Salon**.
 2. Choose **Haircut**, **Asha**, and a fresh future date. Continue, select **10:00**, review, and submit. A reference confirms the booking. Reopen the same provider and date to see the slot disabled. The curl example below demonstrates the server's `409` directly.
 3. Open **Cinema** and choose **City Cinema**, **Moon Station**, a fresh future date, and **11:30**. Reserve **A1**. Reopen the same screening and compare A1 with A2.
@@ -99,11 +101,11 @@ Expect `200`, `200`, and `404`.
 ### Availability and double booking
 
 ```powershell
-$demoDate = (Get-Date).AddDays(30).ToString('yyyy-MM-dd')
-$availability = "http://localhost:3000/api/availability?flowId=salon-booking&field=slot&provider=Asha&date=$demoDate"
+$demoDate = (Get-Date).AddDays(2).ToString('yyyy-MM-dd')
+$availability = "http://localhost:3000/api/availability?flowId=salon-booking&catalogId=haircut&resourceId=asha&start=$demoDate"
 $booking = @{
   flowId = 'salon-booking'
-  booking = @{ service = 'Haircut'; provider = 'Asha'; date = $demoDate; slot = '10:00' }
+  booking = @{ catalogId = 'haircut'; resourceId = 'asha'; start = $demoDate; slot = '10:00' }
 } | ConvertTo-Json -Depth 4 -Compress
 curl.exe -i $availability
 $booking | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' http://localhost:3000/api/bookings
@@ -153,7 +155,9 @@ In Atlas, open **Browse Collections**. In Compass, connect with the same URI fro
 - Usage and booking records are separate writes. Known booking-write failures release units. A process crash or prolonged outage between the writes can leave a counter too high. A simultaneous first reservation can also receive a retryable `409` even when a resource has spare capacity.
 - Keep the config directory writable. A cluster of app instances needs a shared config directory or a future config storage change.
 
-## 9. Files changed for MongoDB
+## 9. Files changed for the original MongoDB rollout
+
+For the config v2 changes, see [Config upgrade](CONFIG_UPGRADE.md#files-changed).
 
 | File | Change |
 |---|---|

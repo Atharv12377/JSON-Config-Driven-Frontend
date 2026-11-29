@@ -1,5 +1,7 @@
 # Reusable Field Components
 
+> Historical guide. For active config keys, use [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md). For the editor and deployment cutover, use [CONFIG_UPGRADE.md](CONFIG_UPGRADE.md).
+
 This document describes the six field components used in the prototype. Every one of them is driven entirely by its field config object — none of them contain any booking-specific logic.
 
 You don't need to read the other docs first.

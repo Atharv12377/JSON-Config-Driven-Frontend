@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { dateNumber } from '../lib/bookingSchedule.js';
+import { dateBounds, dateNumber } from '../lib/bookingSchedule.js';
 import { resourceOptions } from '../lib/resourceOptions.js';
 
 /** Validate the active step from rules declared in its JSON configuration. */
-export function validateStep(fields, formData, used) {
+export function validateStep(fields, formData, used, now = Date.now()) {
   const errors = {};
 
   for (const field of fields) {
@@ -43,14 +43,15 @@ export function validateStep(fields, formData, used) {
       schema = z.string();
       if (field.minLength !== undefined) schema = schema.min(field.minLength, `${field.label} must be at least ${field.minLength} characters.`);
       if (field.maxLength !== undefined) schema = schema.max(field.maxLength, `${field.label} must be ${field.maxLength} characters or fewer.`);
-      if (field.pattern) {
-        try { schema = schema.regex(new RegExp(field.pattern), `${field.label} has an invalid format.`); } catch { /* Config schema catches invalid patterns on the server. */ }
-      }
       if (field.fieldType === 'date') {
         schema = schema.refine((value) => Number.isFinite(dateNumber(value)), `${field.label} must be a valid date.`);
-        const today = new Date();
+        const today = new Date(now);
         today.setHours(0, 0, 0, 0);
         if (!field.allowPast) schema = schema.refine((value) => new Date(`${value}T00:00:00`) >= today, `${field.label} cannot be in the past.`);
+        if (field.timeZone) {
+          const { min, max } = dateBounds(field.timeZone, field.minDays, field.maxDays, now);
+          schema = schema.refine((value) => value >= min && value <= max, `${field.label} must be between ${min} and ${max}.`);
+        }
       }
     }
 

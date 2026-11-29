@@ -1,5 +1,7 @@
 # Codebase Guide
 
+> Historical guide. For active config keys, use [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md). For the editor and deployment cutover, use [CONFIG_UPGRADE.md](CONFIG_UPGRADE.md).
+
 This guide describes the current Next.js implementation. The original Vite prototype files `src/App.jsx`, `src/main.jsx`, and `src/pages/*` were replaced by the Next.js App Router.
 
 ## Architecture

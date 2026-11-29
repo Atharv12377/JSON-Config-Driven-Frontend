@@ -1,5 +1,7 @@
 # JSON Config Schema
 
+> Historical guide. For active config keys, use [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md). For the editor and deployment cutover, use [CONFIG_UPGRADE.md](CONFIG_UPGRADE.md).
+
 This document describes the format of a booking flow config file. Every config file lives in `src/configs/` and is a plain JSON file.
 
 If you understand this format, you can create a new booking flow without touching any React code.

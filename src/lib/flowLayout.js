@@ -5,6 +5,15 @@ const select = (id, label, options) => field(id, label, 'dropdown', { options })
 const dynamic = (id, label, filters, extras = {}) => field(id, label, 'slotPicker', { options: [], availability: filters, ...extras });
 const formTypes = { text: 'text', select: 'dropdown', radio: 'radio', date: 'date', number: 'stepper' };
 
+function bookingDate(config, label) {
+  return field('start', label, 'date', {
+    allowPast: true,
+    timeZone: config.schedule.timeZone,
+    minDays: config.constraints?.minHorizonDays ?? 0,
+    maxDays: config.constraints?.maxHorizonDays ?? 21,
+  });
+}
+
 export function stepsFor(config) {
   const flow = config.layout.flow;
   const steps = config.vertical === 'class' && !flow.includes('class') ? ['class', ...flow] : flow;
@@ -22,14 +31,14 @@ export function fieldsFor(config, step, data) {
   switch (step) {
     case 'service': return [select('catalogId', 'Service', catalog.map(named))];
     case 'provider': return [select('resourceId', 'Provider', resources.filter((r) => r.catalogIds.includes(data.catalogId)).map(named))];
-    case 'date': return [field('start', 'Appointment date', 'date', { allowPast: config.constraints?.allowPast })];
+    case 'date': return [bookingDate(config, 'Appointment date')];
     case 'slot': return [dynamic('slot', 'Choose a time', ['catalogId', 'resourceId', 'start'])];
     case 'class': return [select('catalogId', 'Class', catalog.map(named))];
     case 'session': return [dynamic('eventId', config.copy.sessionLabel, ['catalogId'], { remainingLabel: config.copy.seatsLeftLabel })];
     case 'quantity': return [field('quantity', 'Seats', 'stepper', { min: 1, max: catalog.find(({ id }) => id === data.catalogId)?.seatsTotal ?? 1 })];
     case 'city': return [select('city', 'City', [...new Set(resources.map(({ city }) => city))].map((city) => option(city, city)))];
     case 'hotel': return [select('resourceId', 'Hotel', resources.filter(({ city }) => city === data.city).map(named))];
-    case 'dates': return [field('start', 'Check-in', 'date', { allowPast: config.constraints?.allowPast }), field('end', 'Check-out', 'date', { afterField: 'start' })];
+    case 'dates': return [bookingDate(config, 'Check-in'), field('end', 'Check-out', 'date', { afterField: 'start', allowPast: true })];
     case 'room': return [dynamic('catalogId', 'Room type', ['resourceId', 'start', 'end'], { remainingLabel: 'rooms left' })];
     case 'theater': return [select('resourceId', 'Theater', resources.map(named))];
     case 'movie': {

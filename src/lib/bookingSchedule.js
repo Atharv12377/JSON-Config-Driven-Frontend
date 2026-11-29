@@ -9,7 +9,7 @@ export function dateNumber(date) {
   return Number.isFinite(value) && new Date(value).toISOString().slice(0, 10) === date ? value / dayMs : NaN;
 }
 
-function localParts(time, zone) {
+export function localParts(time, zone) {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
@@ -40,6 +40,12 @@ export function allowedStart(config, date, instant = null, now = Date.now()) {
   if (instant === null) return true;
   const lead = rules.leadTimeMinutes ?? 0;
   return (rules.allowPast || instant >= now) && (!lead || instant >= now + lead * 60000);
+}
+
+export function dateBounds(timeZone, minDays, maxDays, now = Date.now()) {
+  const today = dateNumber(localParts(now, timeZone).date);
+  const dateAt = (days) => new Date((today + days) * dayMs).toISOString().slice(0, 10);
+  return { min: dateAt(minDays), max: dateAt(maxDays) };
 }
 
 export function bookingChoices(config, filters, now = Date.now()) {

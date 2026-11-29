@@ -1,5 +1,7 @@
 # FlowEngine MongoDB backend plan
 
+> Historical guide. For active config keys, use [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md). For the editor and deployment cutover, use [CONFIG_UPGRADE.md](CONFIG_UPGRADE.md).
+
 ## 1. Goal
 
 Store booking records and resource usage in MongoDB through Mongoose.

@@ -5,7 +5,7 @@ A Next.js App Router application with a modern, minimal white interface and subt
 ## Features
 
 - Server-rendered Next.js pages and server-side configuration validation with Zod
-- JSON-defined steps, field types, options, validation rules and transitions
+- Versioned JSON catalogs, resources, schedules, branding and booking constraints
 - Reusable fields: text, dropdown, date, radio, numeric stepper and summary
 - Conditional step routing with history/back navigation and preserved form state
 - Per-flow Zustand store
@@ -63,8 +63,8 @@ New flows are discovered from `src/configs/*.json` automatically. To add one:
 
 1. Create a JSON file in `src/configs/`, for example `railway-booking.json`.
 2. Follow the schema used by the existing flow files. Each step uses `stepId`, `title`, `fields`, and `transitions`; transitions use `target`.
-3. Use an existing supported `fieldType`: `text`, `dropdown`, `date`, `radio`, `stepper`, `summary`, `slotPicker`, or `seatMap`.
-4. Ensure `flowId` matches the filename without `.json`, and `submitEndpoint` begins with `/api/`.
+3. Start with one of the five examples in [CONFIG_REFERENCE.md](docs/CONFIG_REFERENCE.md).
+4. Ensure the file name matches the safe `flowId` and use `schemaVersion: 2`.
 5. Save the file and refresh the homepage. If the dev server does not pick up the new file immediately, restart `npm run dev`. A writable production server discovers uploaded configs on subsequent requests.
 
 The homepage generates a card for every valid JSON config. The flow route loads and validates the matching JSON on the server. The config controls the card description, icon, brand color, and marketplace visibility.
@@ -73,9 +73,9 @@ The homepage generates a card for every valid JSON config. The flow route loads 
 
 Set `ADMIN_PASSWORD` in `.env.local` and open `http://localhost:3000/admin`. Sign in as `admin` with that password.
 
-The visual builder lets a non-technical user create a flow by entering a name, adding steps, selecting field types, entering options, and choosing required-field rules. On publish, the server validates the generated configuration with `flowSchema.js` and writes a JSON file into `src/configs`; the existing flow registry then discovers it and the public booking page is available at `/flow/<flow-id>`.
+The visual builder starts with a sample and edits branding, schedules, resources, inventory, copy and layout. Use the upload screen to validate a JSON file before publishing.
 
-The upload page accepts a file or pasted JSON. Publishing returns the public page and an embed snippet. The visual builder covers linear forms. Use JSON upload for conditional transitions and booking rules.
+The admin dashboard links to edit and delete actions. Published configs remain in `src/configs`. Changes to resource or schedule identity are blocked once a flow has reservations.
 
 Bookings use MongoDB. Config upload and deletion still require a writable `src/configs` directory.
 
@@ -85,4 +85,5 @@ Bookings use MongoDB. Config upload and deletion still require a writable `src/c
 - `/admin/flows/new` — create a flow visually
 - `POST /api/admin/flows` — validate and save generated configuration
 - `GET /api/admin/flows` — list configuration metadata
+- `PUT /api/admin/flows/:flowId` ? edit an existing config
 - `DELETE /api/admin/flows/:flowId` — remove a custom flow (starter demo flows are protected)
