@@ -1,106 +1,99 @@
-# Booking Flow Engine — Prototype
+# FlowEngine — JSON-Config-Driven Booking Flows
 
-> **TL;DR:** One JSON file fully describes a booking flow. One React engine reads it and renders the UI. Adding a new booking type means writing a JSON file, not writing new code.
+A Next.js App Router application with a modern, minimal white interface and subtle blue accents. It reads and validates JSON booking-flow configurations on the server, then renders the steps with a reusable React flow engine.
 
-## What Is This?
+## Features
 
-This is a teaching prototype for a college project titled:
-> *"Implement a React App that Reads a JSON Config and Renders the Appropriate Booking Flow"*
+- Server-rendered Next.js pages and server-side configuration validation with Zod
+- JSON-defined steps, field types, options, validation rules and transitions
+- Reusable fields: text, dropdown, date, radio, numeric stepper and summary
+- Conditional step routing with history/back navigation and preserved form state
+- Per-flow Zustand store
+- Demo booking API route with request validation and success/error handling
+- Flight, hotel and movie sample configurations
+- Responsive landing page, booking-flow layouts and demo confirmation screen
 
-The central idea is **Server-Driven UI** (SDUI): instead of writing a separate page/component set for each type of booking (flights, hotels, car hire, etc.), you write a JSON configuration file that describes the flow — its steps, the fields on each step, and the logic for where to go next. A generic **Flow Engine** reads that JSON at runtime and renders everything.
+> **Important:** Booking submission currently targets a local demo API. It accepts a request for demonstration purposes; it does not make a real flight, hotel, or movie reservation and does not process payment.
 
-Two sample flows are included:
-- ✈️ **Flight Booking** — with a conditional branch (one-way skips the return-date step; round-trip shows it)
-- 🏨 **Hotel Booking** — linear steps (city → dates → room type → confirm)
+## Requirements
 
-Both flows use the exact same React components and the same engine. No per-flow code exists.
+- Node.js 20.9 or newer (required by Next.js 15)
+- npm
 
----
-
-## Quick Start
+## Run locally
 
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start the dev server
 npm run dev
 ```
 
-Then open [http://localhost:5173](http://localhost:5173) in your browser.
+Open http://localhost:3000.
 
----
-
-## Folder Structure
-
-```
-src/
-├── configs/                   ← JSON flow definitions (this is what you edit)
-│   ├── flight-booking.json
-│   └── hotel-booking.json
-│
-├── engine/                    ← The "brains" of the app
-│   ├── FlowEngine.jsx         ← Renders the current step's fields; handles nav buttons
-│   ├── useFlowState.js        ← Custom hook: owns all state (step, data, history, errors)
-│   ├── evaluateTransitions.js ← Pure fn: which step comes next?
-│   └── validateStep.js        ← Pure fn: are all required fields filled in?
-│
-├── components/                ← Reusable field components (no flow-specific logic inside)
-│   ├── TextField.jsx
-│   ├── DropdownField.jsx
-│   ├── DateField.jsx
-│   ├── RadioGroupField.jsx
-│   ├── NumberStepperField.jsx
-│   └── SummaryField.jsx
-│
-├── pages/
-│   ├── Home.jsx               ← Landing page: pick a flow
-│   └── FlowPage.jsx           ← Loads the right config, mounts the engine
-│
-└── styles/
-    ├── globals.css            ← Design tokens, reset, all shared field styles
-    ├── Home.css
-    └── FlowPage.css
-```
-
----
-
-## Adding a New Booking Type
-
-1. Create a new JSON file in `src/configs/`, following the schema in [`docs/CONFIG_SCHEMA.md`](docs/CONFIG_SCHEMA.md).
-2. Import it in `src/pages/FlowPage.jsx` and add it to the `CONFIG_MAP` object.
-3. Add a card for it in `src/pages/Home.jsx`.
-
-That's it. No new components. No engine changes.
-
----
-
-## Documentation
-
-| File | What it covers |
-|---|---|
-| [`docs/CONFIG_SCHEMA.md`](docs/CONFIG_SCHEMA.md) | The JSON config format, field by field, with a fully annotated example |
-| [`docs/FLOW_ENGINE.md`](docs/FLOW_ENGINE.md) | How the engine reads a config and navigates between steps |
-| [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | The six reusable field components and their config properties |
-
----
-
-## Tech Stack
-
-| Concern | Choice | Why |
-|---|---|---|
-| Framework | Vite + React | Fast to prototype; no SSR (server-side rendering) overhead |
-| Routing | React Router v6 | Simple, well-established |
-| State | `useState` + custom hook | No extra dependencies; easy to follow |
-| Validation | Plain JS checks | More readable than a schema library for a teaching prototype |
-| Styling | Vanilla CSS | Full control; no utility class noise |
-
----
-
-## Commands
+## Verify
 
 ```bash
-npm run dev      # Start the dev server at http://localhost:5173
-npm run build    # Build production bundle to /dist
-npm run preview  # Preview the production build locally
+npm test
+npm run lint
+npm run build
 ```
+
+## Project structure
+
+```text
+app/
+  api/mock/[resource]/route.js   # Demo submission endpoint
+  flow/[flowId]/page.jsx         # Server route; validates config before render
+  globals.css                   # Shared styles
+  layout.jsx                    # Root layout and metadata
+  page.jsx                       # Flow selection page
+src/
+  components/                    # Reusable field components
+  configs/                       # Flight, hotel and movie JSON configs
+  engine/                        # Flow engine, Zustand state, transitions, validation
+  lib/flowSchema.js              # Zod configuration schema
+  styles/                        # Original style sources retained for reference
+ tests/                          # Automated tests for config and flow logic
+```
+
+## Adding a flow
+
+Add a JSON configuration in `src/configs/`, validate it against `flowConfigSchema`, and register it in `app/flow/[flowId]/page.jsx` and `app/page.jsx`. The form fields and transitions are generated by the shared engine, so flow-specific component trees are not required.
+
+## Current scope and limitations
+
+- The demo API is local and in-memory; there is no database, payment provider, or external booking provider.
+- Flow configurations are currently bundled with the application and selected from a server-side registry. They are validated on the server before rendering, but they are not yet fetched from a remote CMS/API or discovered automatically from the filesystem.
+- Automated tests cover configuration validity and pure transition/validation logic. Browser end-to-end tests and performance benchmarks should be run separately before submission.
+
+## Adding a new booking flow
+
+New flows are discovered from `src/configs/*.json` automatically. To add one:
+
+1. Create a JSON file in `src/configs/`, for example `railway-booking.json`.
+2. Follow the schema used by the existing flow files. Each step uses `stepId`, `title`, `fields`, and `transitions`; transitions use `target`.
+3. Use an existing supported `fieldType`: `text`, `dropdown`, `date`, `radio`, `stepper`, or `summary`.
+4. Ensure `flowId` matches the filename without `.json`, and `submitEndpoint` begins with `/api/`.
+5. Save the file and refresh the homepage. If the dev server does not pick up the new file immediately, restart `npm run dev`. For production, rebuild and redeploy.
+
+The homepage generates a card for every valid JSON config. The flow route loads and validates the matching JSON on the server. Known flows have custom card descriptions and icons; new flows receive generic presentation defaults automatically. This is a demo engine: it does not connect to live train, airline, hotel or payment systems.
+
+## Admin studio (development prototype)
+
+Run `npm run dev`, then open `http://localhost:3000/admin`.
+
+The visual builder lets a non-technical user create a flow by entering a name, adding steps, selecting field types, entering options, and choosing required-field rules. On publish, the server validates the generated configuration with `flowSchema.js` and writes a JSON file into `src/configs`; the existing flow registry then discovers it and the public booking page is available at `/flow/<flow-id>`.
+
+### Important limitations before deployment
+
+- This prototype stores newly published configurations as files. It is intended for local development on a writable Node.js server. Serverless hosts often use ephemeral/read-only filesystems, so use a persistent database (for example MongoDB) for production.
+- The admin API and page are not authenticated. Do not expose this prototype publicly until authentication/authorization, rate limiting, audit logging, and server-side input protections are added.
+- The existing booking endpoints are demo endpoints. This does not create a real reservation, verify inventory, process payment, or prevent double-booking.
+- The form builder supports linear multi-step flows and basic field settings. Conditional branching and domain-specific availability rules are future work.
+
+### Admin routes
+
+- `/admin` — list existing flow configurations
+- `/admin/flows/new` — create a flow visually
+- `POST /api/admin/flows` — validate and save generated configuration
+- `GET /api/admin/flows` — list configuration metadata
+- `DELETE /api/admin/flows/:flowId` — remove a custom flow (starter demo flows are protected)
