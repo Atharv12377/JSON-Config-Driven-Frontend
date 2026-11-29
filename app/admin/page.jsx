@@ -6,12 +6,12 @@ import { getFlowConfigs } from '../../src/lib/flowRegistry.js';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminPage() {
+export default async function AdminPage() {
   const flows = getFlowConfigs();
   let bookings = [];
   let bookingError = '';
   try {
-    bookings = readBookings().reverse();
+    bookings = await readBookings();
   } catch {
     bookingError = 'Unable to load bookings.';
   }

@@ -2,7 +2,9 @@ import mongoose from 'mongoose';
 
 const cache = globalThis.flowEngineMongo ??= {};
 
-export class DatabaseUnavailable extends Error {}
+export class DatabaseUnavailable extends Error {
+  status = 503;
+}
 
 export async function connectDb() {
   const uri = process.env.MONGODB_URI?.trim();
