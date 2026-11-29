@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateFlowConfig } from '../src/lib/flowSchema.js';
-import { evaluateTransitions } from '../src/engine/evaluateTransitions.js';
+import { fieldsFor } from '../src/lib/flowLayout.js';
 import { validateStep } from '../src/engine/validateStep.js';
 
 const configFiles = [
@@ -20,19 +20,10 @@ for (const file of configFiles) {
   });
 }
 
-test('older mock submit URLs resolve to the booking API', async () => {
-  const config = JSON.parse(await readFile(new URL('../src/configs/flight-booking.json', import.meta.url), 'utf8'));
-  config.submitEndpoint = '/api/mock/flights';
-  assert.equal(validateFlowConfig(config).submitEndpoint, '/api/bookings');
-});
-
-test('conditional transitions choose the first matching target', () => {
-  const transitions = [
-    { condition: { field: 'tripType', operator: 'eq', value: 'round-trip' }, target: 'return-dates' },
-    { target: 'one-way-dates' },
-  ];
-  assert.equal(evaluateTransitions({ tripType: 'round-trip' }, transitions), 'return-dates');
-  assert.equal(evaluateTransitions({ tripType: 'one-way' }, transitions), 'one-way-dates');
+test('flight keeps its return date conditional', async () => {
+  const config = validateFlowConfig(JSON.parse(await readFile(new URL('../src/configs/flight-booking.json', import.meta.url), 'utf8')));
+  assert.ok(fieldsFor(config, 'form', { tripType: 'round-trip' }).some(({ fieldId }) => fieldId === 'returnDate'));
+  assert.ok(!fieldsFor(config, 'form', { tripType: 'one-way' }).some(({ fieldId }) => fieldId === 'returnDate'));
 });
 
 test('validation reports required and length errors', () => {

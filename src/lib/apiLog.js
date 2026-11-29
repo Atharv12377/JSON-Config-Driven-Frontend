@@ -12,7 +12,8 @@ export function withApiLog(route, handler) {
       const status = databaseOffline ? 503 : (error?.status ?? 500);
       const message = databaseOffline ? 'Unable to reach MongoDB. Check the connection settings.'
         : status === 500 ? 'Unexpected server error.' : error.message;
-      return logApiResponse(route, Response.json({ error: message }, { status }));
+      const body = status === 400 && error.issues ? { error: message, issues: error.issues } : { error: message };
+      return logApiResponse(route, Response.json(body, { status }));
     }
   };
 }

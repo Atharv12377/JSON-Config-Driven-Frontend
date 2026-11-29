@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { fieldsFor, stepsFor } from '../lib/flowLayout';
 import { useFlowState } from './useFlowState';
 import { TextField } from '../components/TextField';
 import { DropdownField } from '../components/DropdownField';
@@ -25,23 +26,23 @@ const FIELD_REGISTRY = {
 
 export function FlowEngine({ config, embedded = false }) {
   const {
-    currentStep, formData, errors, history, isSubmitted, reference, isSubmitting,
+    stepIndex, formData, errors, isSubmitted, reference, isSubmitting,
     submitError, updateField, goNext, goBack, submit,
   } = useFlowState(config);
-  const availabilityField = currentStep?.fields.find((field) => field.availability);
-  const availability = useAvailability(config.flowId, availabilityField, formData);
-
-  if (!currentStep) {
-    return <div className="flow-page-error" role="alert">The current step is missing from this booking configuration.</div>;
-  }
+  const steps = stepsFor(config);
+  const currentStep = steps[stepIndex];
+  const fields = fieldsFor(config, currentStep, formData);
+  const availabilityField = fields.find((field) => field.availability);
+  const availability = useAvailability(config, availabilityField, formData);
+  const shownFields = fields.map((field) => field === availabilityField && field.fieldType === 'slotPicker' ? { ...field, options: availability.options ?? [] } : field);
 
   if (isSubmitted) {
     return (
       <section className="engine-confirmed" aria-live="polite">
         <div className="confirmed-check" aria-label="Request accepted" />
-        <h2 className="confirmed-title">{config.bookingRules ? 'Booking confirmed' : 'Booking request received'}</h2>
+        <h2 className="confirmed-title">{config.capacityModel !== 'none' ? 'Booking confirmed' : 'Booking request received'}</h2>
         <p className="confirmed-sub">
-          {config.bookingRules ? 'Your booking was saved.' : 'Your request was saved.'}
+          {config.capacityModel !== 'none' ? 'Your booking was saved.' : 'Your request was saved.'}
           {reference && <> Reference <strong>{reference}</strong>.</>}
         </p>
         <hr className="confirmed-divider" />
@@ -54,26 +55,26 @@ export function FlowEngine({ config, embedded = false }) {
     );
   }
 
-  const stepIndex = config.steps.findIndex((step) => step.stepId === currentStep.stepId);
-  const totalSteps = config.steps.length;
-  const isSummary = currentStep.fields.some((field) => field.fieldType === 'summary');
+  const totalSteps = steps.length;
+  const isSummary = currentStep === 'review';
 
   return (
     <section className="engine-wrapper" aria-labelledby="engine-step-title">
       <div className="engine-steps-indicator" role="progressbar" aria-valuenow={stepIndex + 1} aria-valuemin={1} aria-valuemax={totalSteps} aria-label={`Step ${stepIndex + 1} of ${totalSteps}`}>
-        {config.steps.map((step, index) => {
+        {steps.map((step, index) => {
           let className = 'engine-step-dot';
           if (index < stepIndex) className += ' engine-step-dot--done';
           if (index === stepIndex) className += ' engine-step-dot--active';
-          return <span key={step.stepId} className={className} />;
+          return <span key={step} className={className} />;
         })}
       </div>
 
       <p className="engine-step-counter">Step {stepIndex + 1} of {totalSteps}</p>
-      <h2 className="engine-step-title" id="engine-step-title">{currentStep.title}</h2>
+      <h2 className="engine-step-title" id="engine-step-title">{availabilityField?.label ?? fields[0]?.label ?? (isSummary ? 'Review your booking' : 'Booking details')}</h2>
 
-      <div className="engine-fields">
-        {currentStep.fields.map((field) => {
+      <div className={config.layout.variant === "grid" ? "engine-fields flow-grid" : "engine-fields"}>
+        {isSummary && <SummaryField config={config} formData={formData} />}
+        {shownFields.map((field) => {
           const Component = FIELD_REGISTRY[field.fieldType];
           if (!Component) {
             return <div key={field.fieldId} className="field-unknown" role="alert">Unsupported field type: <code>{field.fieldType}</code></div>;
@@ -89,8 +90,8 @@ export function FlowEngine({ config, embedded = false }) {
               onChange={updateField}
               error={errors[field.fieldId]}
               formData={formData}
-              used={field === availabilityField ? availability.used : undefined}
-              waiting={field === availabilityField && availability.waiting}
+              used={field.availability ? availability.used : undefined}
+              waiting={field.availability && availability.waiting}
             />
           );
         })}
@@ -100,14 +101,14 @@ export function FlowEngine({ config, embedded = false }) {
       {submitError && <p className="field-error flow-submit-error" role="alert">{submitError}</p>}
       <div className="engine-nav-divider" />
       <div className="engine-nav">
-        {history.length > 0 && <button type="button" className="btn btn--secondary" onClick={goBack} id="btn-back" disabled={isSubmitting}>Back</button>}
+        {stepIndex > 0 && <button type="button" className="btn btn--secondary" onClick={goBack} id="btn-back" disabled={isSubmitting}>Back</button>}
         <div className="engine-nav-right">
           {isSummary ? (
             <button type="button" className="btn btn--confirm" onClick={submit} id="btn-confirm" disabled={isSubmitting}>
-              {isSubmitting ? 'Submitting…' : 'Submit booking request'}
+              {isSubmitting ? 'Submitting…' : config.copy.cta}
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={() => goNext(availability.used)} id="btn-next" disabled={availability.waiting}>Continue</button>
+            <button type="button" className="btn btn--primary" onClick={() => goNext(shownFields, availability.used)} id="btn-next" disabled={availability.waiting}>Continue</button>
           )}
         </div>
       </div>

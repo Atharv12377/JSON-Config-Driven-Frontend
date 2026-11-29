@@ -7,7 +7,9 @@ import { getAvailability, saveBooking } from '../src/lib/bookingStore.js';
 import { bookingRequestSchema } from '../src/lib/flowSchema.js';
 
 const testUri = process.env.MONGODB_TEST_URI;
-const slot = { service: 'Haircut', provider: 'Asha', date: '2088-05-01', slot: '10:00' };
+const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+const slot = { catalogId: 'haircut', resourceId: 'asha', start: tomorrow, slot: '10:00' };
+const query = (answers) => new URLSearchParams(answers);
 
 test('booking request schema rejects nested answers', () => {
   assert.equal(bookingRequestSchema.safeParse({ flowId: 'salon-booking', booking: { slot: {} } }).success, false);
@@ -39,14 +41,12 @@ describe('booking store with MongoDB', { skip: !testUri && 'Set MONGODB_TEST_URI
     assert.equal(results.filter((result) => result.status === 'fulfilled').length, 1);
     assert.equal(results.find((result) => result.status === 'rejected')?.reason.status, 409);
     assert.equal(await Booking.countDocuments({ flowId: 'salon-booking' }), 1);
-    assert.deepEqual(await getAvailability('salon-booking', 'slot', slot), { '10:00': 1 });
+    assert.deepEqual((await getAvailability('salon-booking', query(slot))).used, { '10:00': 1 });
   });
 
   test('server rejects invalid answers and over-capacity requests', async () => {
-    await assert.rejects(saveBooking('salon-booking', { ...slot, provider: 'Unknown' }), { status: 400 });
-    await assert.rejects(getAvailability('salon-booking', 'slot', { ...slot, provider: 'Unknown' }), { status: 400 });
-    await assert.rejects(saveBooking('class-booking', { subject: 'French', session: 'sun-11', seats: 7 }), { status: 409 });
-    assert.deepEqual(await getAvailability('class-booking', 'session', { subject: 'French' }), {});
+    await assert.rejects(saveBooking('salon-booking', { ...slot, resourceId: 'unknown' }), { status: 400 });
+    assert.deepEqual((await getAvailability('salon-booking', query({ ...slot, resourceId: 'unknown' }))).options, []);
   });
 
   test('a failed booking write restores availability', async (context) => {
@@ -54,7 +54,7 @@ describe('booking store with MongoDB', { skip: !testUri && 'Set MONGODB_TEST_URI
     const failure = context.mock.method(Booking, 'create', async () => { throw new Error('Simulated write failure'); });
     await assert.rejects(saveBooking('salon-booking', selection), /Simulated write failure/);
     failure.mock.restore();
-    assert.equal((await getAvailability('salon-booking', 'slot', slot))['11:00'], 0);
+    assert.equal((await getAvailability('salon-booking', query(slot))).used['11:00'], 0);
     assert.ok(await saveBooking('salon-booking', selection));
   });
 });

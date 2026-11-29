@@ -50,11 +50,12 @@ export default async function AdminPage() {
         <div className="admin-flow-list">
           {flows.map(({ id, config }) => (
             <article className="admin-flow-row" key={id}>
-              <div className="admin-flow-symbol">{config.icon ?? '?'}</div>
-              <div className="admin-flow-info"><h3>{config.flowTitle}</h3><p><code>{id}</code> <span>·</span> {config.steps.length} {config.steps.length === 1 ? 'step' : 'steps'}</p></div>
+              <div className="admin-flow-symbol">{config.branding.icon ?? '?'}</div>
+              <div className="admin-flow-info"><h3>{config.title}</h3><p><code>{id}</code> <span>·</span> {config.layout.flow.length} {config.layout.flow.length === 1 ? 'step' : 'steps'}</p></div>
               <span className="admin-status"><i /> Available</span>
               <Link href={`/flow/${id}`} className="admin-outline-button">Preview ↗</Link>
-              {!PROTECTED_FLOWS.has(id) && <DeleteFlowButton id={id} title={config.flowTitle} />}
+              <Link href={`/admin/flows/${id}/edit`} className="admin-outline-button">Edit</Link>
+              {!PROTECTED_FLOWS.has(id) && <DeleteFlowButton id={id} title={config.title} />}
             </article>
           ))}
         </div>

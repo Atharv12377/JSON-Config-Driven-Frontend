@@ -1,103 +1,107 @@
 {
+  "schemaVersion": 2,
   "flowId": "class-booking",
-  "flowTitle": "Class Booking",
-  "submitEndpoint": "/api/bookings",
-  "bookingRules": {
-    "resourceField": "session",
-    "scopeFields": [
-      "subject"
-    ],
-    "seatsField": "seats"
+  "vertical": "class",
+  "title": "Motion Studio",
+  "description": "Choose a class and check remaining seats.",
+  "branding": {
+    "name": "Motion Studio",
+    "theme": {
+      "primary": "#28637d",
+      "background": "#ffffff",
+      "text": "#111827"
+    }
   },
-  "steps": [
+  "timeScale": "time",
+  "capacityModel": "seat_based",
+  "layout": {
+    "flow": [
+      "class",
+      "session",
+      "quantity"
+    ]
+  },
+  "booking": {
+    "endpoint": "/api/bookings"
+  },
+  "availability": {
+    "endpoint": "/api/availability"
+  },
+  "constraints": {
+    "maxHorizonDays": 21
+  },
+  "catalog": [
     {
-      "stepId": "subject",
-      "title": "Choose a subject",
-      "fields": [
-        {
-          "fieldId": "subject",
-          "fieldType": "dropdown",
-          "label": "Subject",
-          "required": true,
-          "options": [
-            {
-              "value": "French",
-              "label": "French"
-            },
-            {
-              "value": "Data Structures and Algorithms",
-              "label": "Data Structures and Algorithms"
-            }
-          ]
-        }
-      ],
-      "transitions": [
-        {
-          "target": "session"
-        }
-      ]
+      "id": "yoga101",
+      "type": "class",
+      "name": "Yoga 101",
+      "durationMinutes": 60,
+      "price": 15,
+      "seatsTotal": 20
     },
     {
-      "stepId": "session",
-      "title": "Choose a session",
-      "fields": [
-        {
-          "fieldId": "session",
-          "fieldType": "slotPicker",
-          "label": "Session",
-          "required": true,
-          "options": [
-            {
-              "value": "sat-10",
-              "label": "Saturday, 10:00 AM",
-              "capacity": 8
-            },
-            {
-              "value": "sun-11",
-              "label": "Sunday, 11:00 AM",
-              "capacity": 6
-            }
-          ],
-          "availability": {
-            "dependsOn": [
-              "subject"
-            ]
-          }
-        },
-        {
-          "fieldId": "seats",
-          "fieldType": "stepper",
-          "label": "Seats",
-          "required": true,
-          "min": 1,
-          "max": 8,
-          "defaultValue": 1
-        }
-      ],
-      "transitions": [
-        {
-          "target": "summary"
-        }
-      ]
-    },
-    {
-      "stepId": "summary",
-      "title": "Review your booking",
-      "fields": [
-        {
-          "fieldId": "summary",
-          "fieldType": "summary",
-          "label": "Booking summary"
-        }
-      ],
-      "transitions": []
+      "id": "pilates",
+      "type": "class",
+      "name": "Pilates Basics",
+      "durationMinutes": 60,
+      "price": 18,
+      "seatsTotal": 15
     }
   ],
-  "brand": {
-    "name": "Classes",
-    "primaryColor": "#28637d"
+  "resources": [
+    {
+      "id": "rm_a",
+      "kind": "room",
+      "name": "Studio A"
+    }
+  ],
+  "schedule": {
+    "timeZone": "Asia/Kolkata",
+    "events": [
+      {
+        "id": "yoga101-1",
+        "catalogId": "yoga101",
+        "resourceId": "rm_a",
+        "start": "2026-12-01T11:00:00+05:30"
+      },
+      {
+        "id": "pilates-1",
+        "catalogId": "pilates",
+        "resourceId": "rm_a",
+        "start": "2026-12-01T14:00:00+05:30"
+      },
+      {
+        "id": "yoga101-2",
+        "catalogId": "yoga101",
+        "resourceId": "rm_a",
+        "start": "2026-12-02T11:00:00+05:30"
+      },
+      {
+        "id": "pilates-2",
+        "catalogId": "pilates",
+        "resourceId": "rm_a",
+        "start": "2026-12-02T14:00:00+05:30"
+      },
+      {
+        "id": "yoga101-3",
+        "catalogId": "yoga101",
+        "resourceId": "rm_a",
+        "start": "2026-12-03T11:00:00+05:30"
+      },
+      {
+        "id": "pilates-3",
+        "catalogId": "pilates",
+        "resourceId": "rm_a",
+        "start": "2026-12-03T14:00:00+05:30"
+      }
+    ]
   },
-  "icon": "?",
-  "description": "Find a class session and see how many seats are still available.",
-  "listedOnMarketplace": true
+  "policies": {
+    "waitlist": true
+  },
+  "copy": {
+    "cta": "Join class",
+    "sessionLabel": "Select a session",
+    "seatsLeftLabel": "seats left"
+  }
 }

@@ -1,5 +1,7 @@
 # Adding a Booking Flow
 
+> Historical guide. For active config keys, use [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md). For the editor and deployment cutover, use [CONFIG_UPGRADE.md](CONFIG_UPGRADE.md).
+
 The flow engine is generic, but the current project uses an explicit server-side registry and a home-page card list. Follow these steps to add a sample flow.
 
 ## 1. Create a JSON config

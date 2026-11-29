@@ -1,4 +1,5 @@
-import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { validateFlowConfig } from './flowSchema.js';
 import { PROTECTED_FLOWS } from './protectedFlows.js';
@@ -13,15 +14,20 @@ export class FlowConfigError extends Error {
   }
 }
 
-export function saveFlowConfig(payload) {
-  let config;
+export function parseFlowConfig(payload) {
   try {
-    config = validateFlowConfig(payload);
+    return validateFlowConfig(payload);
   } catch (error) {
     if (!error.issues) throw error;
     const message = error.issues.map(({ path, message }) => `${path.join('.') || 'configuration'}: ${message}`).join('\n');
-    throw new FlowConfigError(400, message);
+    const validation = new FlowConfigError(400, message);
+    validation.issues = error.issues.map(({ path, message }) => ({ path, message }));
+    throw validation;
   }
+}
+
+export function saveFlowConfig(payload) {
+  const config = parseFlowConfig(payload);
   const id = config.flowId;
   if (!publishableId.test(id)) throw new FlowConfigError(400, 'Flow ID must use lowercase letters, numbers, and hyphens.');
   mkdirSync(CONFIG_DIR, { recursive: true });
@@ -32,6 +38,21 @@ export function saveFlowConfig(payload) {
     throw error;
   }
   return id;
+}
+
+export function replaceFlowConfig(id, config, previous) {
+  if (!publishableId.test(id) || config.flowId !== id) throw new FlowConfigError(400, 'Keep the original flow ID.');
+  const current = getFlowConfigById(id)?.config;
+  if (!current) throw new FlowConfigError(404, 'Flow not found.');
+  if (JSON.stringify(current) !== JSON.stringify(previous)) throw new FlowConfigError(409, 'This flow changed while you were editing. Reload and try again.');
+  const destination = path.join(CONFIG_DIR, `${id}.json`);
+  const temporary = `${destination}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, `${JSON.stringify(config, null, 2)}\n`, { flag: 'wx' });
+    renameSync(temporary, destination);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
 }
 
 export function deleteFlowConfig(id) {
@@ -75,7 +96,7 @@ export function getFlowConfigs() {
 
 export function getFlowConfigById(flowId) {
   // Only allow a simple filename slug; never accept paths from the URL.
-  if (!/^[a-zA-Z0-9_-]+$/.test(flowId)) return null;
+  if (typeof flowId !== 'string' || !publishableId.test(flowId)) return null;
   const filename = `${flowId}.json`;
   const filePath = path.join(CONFIG_DIR, filename);
 

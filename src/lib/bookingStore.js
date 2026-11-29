@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { evaluateTransitions } from '../engine/evaluateTransitions.js';
 import { validateStep } from '../engine/validateStep.js';
 import { Booking } from '../models/Booking.js';
 import { Usage } from '../models/Usage.js';
+import { bookingChoices } from './bookingSchedule.js';
 import { connectDb } from './db.js';
+import { fieldsFor, stepsFor } from './flowLayout.js';
+import { availabilityFilters } from './flowSchema.js';
 import { getFlowConfigById } from './flowRegistry.js';
-import { resourceOptions } from './resourceOptions.js';
 
 export class BookingError extends Error {
   constructor(status, message) {
@@ -14,12 +15,16 @@ export class BookingError extends Error {
   }
 }
 
-function scopeFor(keys, values) {
-  const entries = [...keys].sort().map((key) => [key, String(values[key] ?? '')]);
-  if (entries.some(([, value]) => !value.trim())) {
-    throw new BookingError(400, 'Provide every availability scope value.');
-  }
-  return entries;
+const pickerField = { salon: 'slot', class: 'eventId', hotel: 'catalogId', cinema: 'seat' };
+const inventoryKeys = {
+  salon: ['catalogId', 'resourceId', 'start'],
+  class: ['catalogId'],
+  hotel: ['resourceId', 'start', 'end'],
+  cinema: ['resourceId', 'catalogId'],
+};
+
+function keyFor(flowId, field, option) {
+  return JSON.stringify([flowId, field, Object.entries(option.scope).sort(([left], [right]) => left.localeCompare(right)), option.value]);
 }
 
 export async function readBookings() {
@@ -27,58 +32,59 @@ export async function readBookings() {
   return Booking.find().sort({ createdAt: -1 }).lean();
 }
 
-export async function getAvailability(flowId, field, values) {
-  if (!flowId || !field) throw new BookingError(400, 'Provide a flow ID and resource field.');
-  const config = getFlowConfigById(flowId)?.config;
-  const rules = config?.bookingRules;
-  if (!rules || rules.resourceField !== field) throw new BookingError(404, 'Booking resource not found.');
-  const scope = scopeFor(rules.scopeFields, values);
-  const scopeData = Object.fromEntries(scope);
-  const fields = config.steps.flatMap((step) => step.fields);
-  for (const [key] of scope) {
-    const matchingFields = fields.filter(({ fieldId }) => fieldId === key);
-    if (matchingFields.every((field) => Object.keys(validateStep([field], scopeData)).length > 0)) {
-      throw new BookingError(400, `Invalid availability value for ${key}.`);
-    }
-  }
-  const scopeKey = JSON.stringify(scope);
+export async function hasBookings(flowId) {
   await connectDb();
-  const rows = await Usage.find({ flowId, resourceField: field, scopeKey }).select('resource used').lean();
-  return Object.fromEntries(rows.map(({ resource, used }) => [resource, used]));
+  return Boolean(await Booking.exists({ flowId, resourceKey: { $exists: true } }));
 }
 
-function activeFields(config, answers) {
-  let step = config.steps[0];
-  const visited = new Set();
-  const fields = [];
-  while (step && !visited.has(step.stepId)) {
-    visited.add(step.stepId);
-    fields.push(...step.fields);
-    if (step.fields.some((field) => field.fieldType === 'summary')) return fields;
-    const nextId = evaluateTransitions(answers, step.transitions);
-    if (!nextId && !step.transitions.length) return fields;
-    step = config.steps.find(({ stepId }) => stepId === nextId);
-  }
-  throw new BookingError(400, 'The booking does not follow a complete flow.');
+export async function getAvailability(flowId, query) {
+  if (!flowId) throw new BookingError(400, 'Provide a flow ID.');
+  const config = getFlowConfigById(flowId)?.config;
+  if (!config?.availability) throw new BookingError(404, 'Booking resource not found.');
+  const aliases = config.availability.queryMap;
+  const filters = Object.fromEntries(availabilityFilters.map((name) => [name, query.get(aliases[name] ?? name)]));
+  if (inventoryKeys[config.vertical].some((key) => !filters[key])) throw new BookingError(400, 'Provide every availability filter.');
+  const choices = bookingChoices(config, filters);
+  const field = pickerField[config.vertical];
+  const keys = choices.filter(({ capacity }) => capacity !== null).map((choice) => keyFor(flowId, field, choice));
+  const options = choices.map(({ value, label, capacity }) => ({ value, label, capacity }));
+  if (!keys.length) return { options, used: {} };
+  await connectDb();
+  const rows = await Usage.find({ flowId, resourceKey: { $in: keys } }).select('resource used').lean();
+  return { options, used: Object.fromEntries(rows.map(({ resource, used }) => [resource, used])) };
 }
 
-function bookingDetails(config, fields, data) {
-  const { resourceField, scopeFields, seatsField } = config.bookingRules;
-  const resource = String(data[resourceField] ?? '');
-  const option = resourceOptions(fields.find((field) => field.fieldId === resourceField))
-    .find(({ value }) => String(value) === resource);
-  const quantity = seatsField ? data[seatsField] : 1;
-  const units = Number(quantity);
-  if (!option || !['number', 'string'].includes(typeof quantity) || !Number.isSafeInteger(units) || units < 1) {
-    throw new BookingError(400, 'Choose a valid resource and quantity.');
-  }
-  const entries = scopeFor(scopeFields, data);
-  const resourceKey = JSON.stringify([config.flowId, resourceField, entries, resource]);
+export function validatedBooking(config, answers, now) {
+  const steps = stepsFor(config);
+  const fields = steps.flatMap((step) => {
+    const derived = fieldsFor(config, step, answers);
+    return derived.map((field) => {
+      if (field.availability && field.fieldType === 'slotPicker') {
+        const filters = Object.fromEntries(field.availability.map((key) => [key, answers[key]]));
+        return { ...field, options: bookingChoices(config, filters, now) };
+      }
+      return field;
+    });
+  });
+  const resourceField = pickerField[config.vertical];
+  const requested = steps.includes('quantity') ? answers.quantity : 1;
+  const units = Number(requested);
+  const selected = config.availability && bookingChoices(config, answers, now)
+    .find((choice) => choice.value === answers[resourceField] && choice.capacity !== null);
+  if (selected && Number.isSafeInteger(units) && units > selected.capacity) throw conflict();
+  const errors = validateStep(fields, answers, undefined, now);
+  if (Object.keys(errors).length) throw new BookingError(400, Object.values(errors)[0]);
+  const data = Object.fromEntries(fields.filter(({ fieldId }) => Object.hasOwn(answers, fieldId))
+    .map(({ fieldId, fieldType }) => [fieldId, fieldType === 'stepper' ? Number(answers[fieldId]) : answers[fieldId]]));
+  if (!config.availability) return { data, reservation: null };
+  if (!selected || !Number.isSafeInteger(units) || units < 1) throw new BookingError(400, 'Choose a valid scheduled option and quantity.');
+  const scope = selected.scope;
   return {
-    resourceField, resource, units, resourceKey,
-    scope: Object.fromEntries(entries),
-    scopeKey: JSON.stringify(entries),
-    capacity: option.capacity ?? 1,
+    data,
+    reservation: {
+      resourceField, resource: selected.value, units, scope, capacity: selected.capacity,
+      resourceKey: keyFor(config.flowId, resourceField, selected), scopeKey: JSON.stringify(Object.entries(scope).sort()),
+    },
   };
 }
 
@@ -98,19 +104,11 @@ async function reserve({ flowId, resourceField, resource, resourceKey, scopeKey,
   }
 }
 
+
 export async function saveBooking(flowId, answers) {
   const config = getFlowConfigById(flowId)?.config;
   if (!config) throw new BookingError(404, 'Booking flow not found.');
-  const fields = activeFields(config, answers);
-  const data = Object.fromEntries(fields
-    .filter(({ fieldId, fieldType }) => fieldType !== 'summary' && Object.hasOwn(answers, fieldId))
-    .map(({ fieldId }) => [fieldId, answers[fieldId]]));
-  const reservation = config.bookingRules ? bookingDetails(config, fields, data) : null;
-  if (reservation && reservation.units > reservation.capacity) throw conflict();
-
-  const errors = validateStep(fields, data);
-  if (Object.keys(errors).length) throw new BookingError(400, Object.values(errors)[0]);
-
+  const { data, reservation } = validatedBooking(config, answers);
   await connectDb();
   await Booking.init();
   const reference = randomUUID();

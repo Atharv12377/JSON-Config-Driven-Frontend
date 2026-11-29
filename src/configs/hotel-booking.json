@@ -1,146 +1,82 @@
 {
+  "schemaVersion": 2,
   "flowId": "hotel-booking",
-  "flowTitle": "Hotel Booking",
-  "submitEndpoint": "/api/bookings",
-  "bookingRules": {
-    "resourceField": "roomType",
-    "scopeFields": [
+  "vertical": "hotel",
+  "title": "Hotel Booking",
+  "description": "Choose a hotel and check room availability.",
+  "branding": {
+    "name": "Hotel Booking",
+    "theme": {
+      "primary": "#28775f",
+      "background": "#ffffff",
+      "text": "#111827"
+    }
+  },
+  "timeScale": "date",
+  "capacityModel": "unit_based",
+  "layout": {
+    "flow": [
       "city",
       "hotel",
-      "checkIn"
+      "dates",
+      "room"
     ]
   },
-  "steps": [
+  "booking": {
+    "endpoint": "/api/bookings"
+  },
+  "availability": {
+    "endpoint": "/api/availability"
+  },
+  "constraints": {
+    "maxHorizonDays": 21
+  },
+  "catalog": [
     {
-      "stepId": "location",
-      "title": "Choose a hotel",
-      "fields": [
-        {
-          "fieldId": "city",
-          "fieldType": "dropdown",
-          "label": "City",
-          "required": true,
-          "options": [
-            {
-              "value": "Mumbai",
-              "label": "Mumbai"
-            },
-            {
-              "value": "Pune",
-              "label": "Pune"
-            },
-            {
-              "value": "Bengaluru",
-              "label": "Bengaluru"
-            }
-          ]
-        },
-        {
-          "fieldId": "hotel",
-          "fieldType": "dropdown",
-          "label": "Hotel",
-          "required": true,
-          "options": [
-            {
-              "value": "City Inn",
-              "label": "City Inn"
-            },
-            {
-              "value": "Garden Suites",
-              "label": "Garden Suites"
-            }
-          ]
-        }
-      ],
-      "transitions": [
-        {
-          "target": "dates"
-        }
-      ]
+      "id": "standard",
+      "type": "room",
+      "name": "Standard",
+      "price": 60,
+      "unitsTotal": 10
     },
     {
-      "stepId": "dates",
-      "title": "Choose stay dates",
-      "fields": [
-        {
-          "fieldId": "checkIn",
-          "fieldType": "date",
-          "label": "Check-in",
-          "required": true
-        },
-        {
-          "fieldId": "checkOut",
-          "fieldType": "date",
-          "label": "Check-out",
-          "required": true,
-          "afterField": "checkIn"
-        }
-      ],
-      "transitions": [
-        {
-          "target": "room"
-        }
-      ]
+      "id": "deluxe",
+      "type": "room",
+      "name": "Deluxe",
+      "price": 95,
+      "unitsTotal": 5
     },
     {
-      "stepId": "room",
-      "title": "Choose a room type",
-      "fields": [
-        {
-          "fieldId": "roomType",
-          "fieldType": "slotPicker",
-          "label": "Room type",
-          "required": true,
-          "options": [
-            {
-              "value": "standard",
-              "label": "Standard",
-              "capacity": 10
-            },
-            {
-              "value": "deluxe",
-              "label": "Deluxe",
-              "capacity": 5
-            },
-            {
-              "value": "suite",
-              "label": "Suite",
-              "capacity": 2
-            }
-          ],
-          "availability": {
-            "dependsOn": [
-              "city",
-              "hotel",
-              "checkIn"
-            ]
-          }
-        }
-      ],
-      "transitions": [
-        {
-          "target": "summary"
-        }
-      ]
-    },
-    {
-      "stepId": "summary",
-      "title": "Review your booking",
-      "fields": [
-        {
-          "fieldId": "summary",
-          "fieldType": "summary",
-          "label": "Booking summary"
-        }
-      ],
-      "transitions": []
+      "id": "suite",
+      "type": "room",
+      "name": "Suite",
+      "price": 130,
+      "unitsTotal": 2
     }
   ],
-  "brand": {
-    "name": "Hotels",
-    "primaryColor": "#28775f"
-  },
-  "icon": "?",
-  "description": "Find a hotel, choose your stay dates, and check room availability.",
-  "listedOnMarketplace": true
+  "resources": [
+    {
+      "id": "city-inn",
+      "kind": "hotel",
+      "name": "City Inn",
+      "city": "Mumbai",
+      "catalogIds": [
+        "standard",
+        "deluxe"
+      ]
+    },
+    {
+      "id": "garden-suites",
+      "kind": "hotel",
+      "name": "Garden Suites",
+      "city": "Pune",
+      "catalogIds": [
+        "standard",
+        "suite"
+      ]
+    }
+  ],
+  "schedule": {
+    "timeZone": "Asia/Kolkata"
+  }
 }

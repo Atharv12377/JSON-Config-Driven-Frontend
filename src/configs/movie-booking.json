@@ -1,152 +1,121 @@
 {
+  "schemaVersion": 2,
   "flowId": "movie-booking",
-  "flowTitle": "Cinema Booking",
-  "submitEndpoint": "/api/bookings",
-  "bookingRules": {
-    "resourceField": "seat",
-    "scopeFields": [
+  "vertical": "cinema",
+  "title": "Cinema Booking",
+  "description": "Choose a film and reserve a seat.",
+  "branding": {
+    "name": "Cinema Booking",
+    "theme": {
+      "primary": "#6942a0",
+      "background": "#ffffff",
+      "text": "#111827"
+    }
+  },
+  "timeScale": "time",
+  "capacityModel": "seat_based",
+  "layout": {
+    "flow": [
       "theater",
       "movie",
-      "showDate",
-      "showtime"
+      "showtime",
+      "seat"
     ]
   },
-  "steps": [
+  "booking": {
+    "endpoint": "/api/bookings"
+  },
+  "availability": {
+    "endpoint": "/api/availability"
+  },
+  "constraints": {
+    "maxHorizonDays": 21
+  },
+  "catalog": [
     {
-      "stepId": "movie",
-      "title": "Choose a theater and movie",
-      "fields": [
-        {
-          "fieldId": "theater",
-          "fieldType": "dropdown",
-          "label": "Theater",
-          "required": true,
-          "options": [
-            {
-              "value": "City Cinema",
-              "label": "City Cinema"
-            },
-            {
-              "value": "Central Multiplex",
-              "label": "Central Multiplex"
-            }
-          ]
-        },
-        {
-          "fieldId": "movie",
-          "fieldType": "dropdown",
-          "label": "Movie",
-          "required": true,
-          "options": [
-            {
-              "value": "Moon Station",
-              "label": "Moon Station"
-            },
-            {
-              "value": "The Last Train",
-              "label": "The Last Train"
-            },
-            {
-              "value": "Summer Letters",
-              "label": "Summer Letters"
-            }
-          ]
-        }
-      ],
-      "transitions": [
-        {
-          "target": "show"
-        }
-      ]
+      "id": "moon-station",
+      "type": "movie",
+      "name": "Moon Station",
+      "durationMinutes": 120,
+      "price": 12
     },
     {
-      "stepId": "show",
-      "title": "Choose your showtime",
-      "fields": [
-        {
-          "fieldId": "showDate",
-          "fieldType": "date",
-          "label": "Show date",
-          "required": true
-        },
-        {
-          "fieldId": "showtime",
-          "fieldType": "radio",
-          "label": "Showtime",
-          "required": true,
-          "options": [
-            {
-              "value": "11:30",
-              "label": "11:30"
-            },
-            {
-              "value": "15:00",
-              "label": "15:00"
-            },
-            {
-              "value": "19:00",
-              "label": "19:00"
-            }
-          ]
-        }
-      ],
-      "transitions": [
-        {
-          "target": "seat"
-        }
-      ]
-    },
-    {
-      "stepId": "seat",
-      "title": "Choose a seat",
-      "fields": [
-        {
-          "fieldId": "seat",
-          "fieldType": "seatMap",
-          "label": "Seat",
-          "required": true,
-          "rows": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
-          ],
-          "seatsPerRow": 8,
-          "availability": {
-            "dependsOn": [
-              "theater",
-              "movie",
-              "showDate",
-              "showtime"
-            ]
-          }
-        }
-      ],
-      "transitions": [
-        {
-          "target": "summary"
-        }
-      ]
-    },
-    {
-      "stepId": "summary",
-      "title": "Review your booking",
-      "fields": [
-        {
-          "fieldId": "summary",
-          "fieldType": "summary",
-          "label": "Booking summary"
-        }
-      ],
-      "transitions": []
+      "id": "last-train",
+      "type": "movie",
+      "name": "The Last Train",
+      "durationMinutes": 100,
+      "price": 10
     }
   ],
-  "brand": {
-    "name": "Cinema",
-    "primaryColor": "#6942a0"
-  },
-  "icon": "?",
-  "description": "Choose a theater and showtime, then reserve a specific seat.",
-  "listedOnMarketplace": true
+  "resources": [
+    {
+      "id": "city-cinema",
+      "kind": "theater",
+      "name": "City Cinema",
+      "seatMap": {
+        "rows": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "seatsPerRow": 8
+      }
+    },
+    {
+      "id": "central",
+      "kind": "theater",
+      "name": "Central Multiplex",
+      "seatMap": {
+        "rows": [
+          "A",
+          "B",
+          "C"
+        ],
+        "seatsPerRow": 6
+      }
+    }
+  ],
+  "schedule": {
+    "timeZone": "Asia/Kolkata",
+    "events": [
+      {
+        "id": "moon-station-1",
+        "catalogId": "moon-station",
+        "resourceId": "city-cinema",
+        "start": "2026-12-01T11:30:00+05:30"
+      },
+      {
+        "id": "last-train-1",
+        "catalogId": "last-train",
+        "resourceId": "central",
+        "start": "2026-12-01T19:00:00+05:30"
+      },
+      {
+        "id": "moon-station-2",
+        "catalogId": "moon-station",
+        "resourceId": "city-cinema",
+        "start": "2026-12-02T11:30:00+05:30"
+      },
+      {
+        "id": "last-train-2",
+        "catalogId": "last-train",
+        "resourceId": "central",
+        "start": "2026-12-02T19:00:00+05:30"
+      },
+      {
+        "id": "moon-station-3",
+        "catalogId": "moon-station",
+        "resourceId": "city-cinema",
+        "start": "2026-12-03T11:30:00+05:30"
+      },
+      {
+        "id": "last-train-3",
+        "catalogId": "last-train",
+        "resourceId": "central",
+        "start": "2026-12-03T19:00:00+05:30"
+      }
+    ]
+  }
 }

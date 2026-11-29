@@ -1,5 +1,7 @@
 # The Flow Engine — How It Works
 
+> Historical guide. For active config keys, use [CONFIG_REFERENCE.md](CONFIG_REFERENCE.md). For the editor and deployment cutover, use [CONFIG_UPGRADE.md](CONFIG_UPGRADE.md).
+
 This document explains, in plain language, how the engine takes a JSON config file and turns it into a working multi-step booking form.
 
 You don't need to read the other docs first. Everything here is self-contained.
