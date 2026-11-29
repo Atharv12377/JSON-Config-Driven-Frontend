@@ -1,123 +1,160 @@
 {
+  "schemaVersion": 2,
   "flowId": "salon-booking",
-  "flowTitle": "Glow Salon",
-  "submitEndpoint": "/api/bookings",
-  "bookingRules": {
-    "resourceField": "slot",
-    "scopeFields": [
+  "vertical": "salon",
+  "title": "Glow Salon",
+  "description": "Book a haircut or spa treatment.",
+  "branding": {
+    "name": "Glow Salon",
+    "theme": {
+      "primary": "#a13764",
+      "background": "#ffffff",
+      "text": "#111827"
+    }
+  },
+  "timeScale": "time",
+  "capacityModel": "slot_based",
+  "layout": {
+    "flow": [
+      "service",
       "provider",
-      "date"
+      "date",
+      "slot"
     ]
   },
-  "steps": [
+  "booking": {
+    "endpoint": "/api/bookings"
+  },
+  "availability": {
+    "endpoint": "/api/availability"
+  },
+  "constraints": {
+    "maxHorizonDays": 21
+  },
+  "slotIntervalMinutes": 30,
+  "catalog": [
     {
-      "stepId": "visit",
-      "title": "Choose your service",
-      "fields": [
-        {
-          "fieldId": "service",
-          "fieldType": "dropdown",
-          "label": "Service",
-          "required": true,
-          "options": [
-            {
-              "value": "Haircut",
-              "label": "Haircut"
-            },
-            {
-              "value": "Spa treatment",
-              "label": "Spa treatment"
-            }
-          ]
-        },
-        {
-          "fieldId": "provider",
-          "fieldType": "radio",
-          "label": "Provider",
-          "required": true,
-          "options": [
-            {
-              "value": "Asha",
-              "label": "Asha"
-            },
-            {
-              "value": "Neha",
-              "label": "Neha"
-            }
-          ]
-        },
-        {
-          "fieldId": "date",
-          "fieldType": "date",
-          "label": "Visit date",
-          "required": true
-        }
-      ],
-      "transitions": [
-        {
-          "target": "slot"
-        }
-      ]
+      "id": "haircut",
+      "type": "service",
+      "name": "Haircut",
+      "durationMinutes": 30,
+      "price": 15
     },
     {
-      "stepId": "slot",
-      "title": "Choose an appointment",
-      "fields": [
-        {
-          "fieldId": "slot",
-          "fieldType": "slotPicker",
-          "label": "Time slot",
-          "required": true,
-          "options": [
-            {
-              "value": "10:00",
-              "label": "10:00"
-            },
-            {
-              "value": "11:00",
-              "label": "11:00"
-            },
-            {
-              "value": "14:00",
-              "label": "14:00"
-            },
-            {
-              "value": "16:00",
-              "label": "16:00"
-            }
-          ],
-          "availability": {
-            "dependsOn": [
-              "provider",
-              "date"
-            ]
-          }
-        }
-      ],
-      "transitions": [
-        {
-          "target": "summary"
-        }
-      ]
-    },
-    {
-      "stepId": "summary",
-      "title": "Review your booking",
-      "fields": [
-        {
-          "fieldId": "summary",
-          "fieldType": "summary",
-          "label": "Booking summary"
-        }
-      ],
-      "transitions": []
+      "id": "spa",
+      "type": "service",
+      "name": "Spa treatment",
+      "durationMinutes": 60,
+      "price": 35
     }
   ],
-  "brand": {
-    "name": "Glow Salon",
-    "primaryColor": "#a13764"
-  },
-  "icon": "?",
-  "description": "Choose a service and provider, then reserve an appointment.",
-  "listedOnMarketplace": true
+  "resources": [
+    {
+      "id": "asha",
+      "kind": "provider",
+      "name": "Asha",
+      "catalogIds": [
+        "haircut",
+        "spa"
+      ]
+    },
+    {
+      "id": "neha",
+      "kind": "provider",
+      "name": "Neha",
+      "catalogIds": [
+        "haircut",
+        "spa"
+      ]
+    }
+  ],
+  "schedule": {
+    "timeZone": "Asia/Kolkata",
+    "windows": [
+      {
+        "resourceId": "asha",
+        "weekday": 0,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "asha",
+        "weekday": 1,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "asha",
+        "weekday": 2,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "asha",
+        "weekday": 3,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "asha",
+        "weekday": 4,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "asha",
+        "weekday": 5,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "asha",
+        "weekday": 6,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 0,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 1,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 2,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 3,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 4,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 5,
+        "start": "10:00",
+        "end": "18:00"
+      },
+      {
+        "resourceId": "neha",
+        "weekday": 6,
+        "start": "10:00",
+        "end": "18:00"
+      }
+    ]
+  }
 }

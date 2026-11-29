@@ -15,7 +15,7 @@ export function SlotPickerField({ field, value, onChange, error, used, waiting }
             <button key={option.value} type="button" disabled={waiting || !left}
               aria-pressed={String(value) === String(option.value)}
               onClick={() => onChange(field.fieldId, option.value)}>
-              {option.label}{capacity > 1 && used ? ` (${left} left)` : ''}
+              {option.label}{field.remainingLabel && used ? ` (${left} ${field.remainingLabel})` : ''}
             </button>
           );
         })}

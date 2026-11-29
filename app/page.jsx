@@ -4,15 +4,15 @@ import { getFlowConfigs } from '../src/lib/flowRegistry.js';
 export const dynamic = 'force-dynamic';
 
 function presentFlow({ id, config }) {
-  const title = config.brand?.name ?? config.flowTitle;
-  const words = config.steps.map((step) => step.title).slice(0, 3);
+  const title = config.title;
+  const words = config.layout.flow.slice(0, 3);
   return {
     id,
-    color: config.brand?.primaryColor,
+    color: config.branding.theme.primary,
     title,
-    description: config.description || `Complete the ${config.flowTitle.toLowerCase()} steps in this guided booking experience.`,
+    description: config.description || `Complete the ${config.title.toLowerCase()} steps in this guided booking experience.`,
     tag: 'BOOKING FLOW',
-    icon: config.icon ?? '◇',
+    icon: config.branding.icon ?? '◇',
     meta: words.join(' · '),
   };
 }

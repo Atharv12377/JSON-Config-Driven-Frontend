@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
-export function useAvailability(flowId, field, formData) {
+export function useAvailability(config, field, formData) {
   const [result, setResult] = useState(null);
-  const query = new URLSearchParams({ flowId, field: field?.fieldId ?? '' });
-  const dependencies = field?.availability?.dependsOn;
+  const query = new URLSearchParams({ flowId: config.flowId });
+  const dependencies = field?.availability;
   const ready = dependencies?.every((key) => String(formData[key] ?? '').trim());
-  if (ready) dependencies.forEach((key) => query.set(key, formData[key]));
-  const url = ready ? `/api/availability?${query}` : '';
+  if (ready) dependencies.forEach((key) => query.set(config.availability.queryMap[key] ?? key, formData[key]));
+  const url = ready ? config.availability.endpoint + '?' + query : '';
 
   useEffect(() => {
     if (!url) return;
@@ -15,7 +15,7 @@ export function useAvailability(flowId, field, formData) {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
-        if (!controller.signal.aborted) setResult({ url, used: data.used });
+        if (!controller.signal.aborted) setResult({ url, ...data });
       })
       .catch((error) => {
         if (!controller.signal.aborted) setResult({ url, error: error.message || 'Unable to load availability.' });
@@ -27,5 +27,5 @@ export function useAvailability(flowId, field, formData) {
   if (!ready) return { waiting: true, message: 'Complete the availability details first.' };
   if (result?.url !== url) return { waiting: true, message: 'Checking availability…' };
   if (result.error) return { waiting: true, message: result.error };
-  return { used: Object.assign(Object.create(null), result.used) };
+  return { options: result.options, used: Object.assign(Object.create(null), result.used), message: result.options.length ? '' : 'No choices are available for these details.' };
 }

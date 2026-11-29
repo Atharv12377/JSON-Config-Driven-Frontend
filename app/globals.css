@@ -336,3 +336,6 @@ button:disabled { cursor: not-allowed; opacity: .58; }
   outline-offset: 3px;
 }
 .resource-picker > button { margin-top: 10px; }
+.flow-site-shell, .embed-flow { background: var(--flow-background, var(--bg)); color: var(--flow-text, var(--ink)); }
+.flow-site-shell .engine-wrapper, .embed-flow .engine-wrapper { color: var(--flow-text, var(--ink)); }
+.flow-grid .slot-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }

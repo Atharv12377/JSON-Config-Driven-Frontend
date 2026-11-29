@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateNumber } from '../lib/bookingSchedule.js';
 import { resourceOptions } from '../lib/resourceOptions.js';
 
 /** Validate the active step from rules declared in its JSON configuration. */
@@ -35,10 +36,10 @@ export function validateStep(fields, formData, used) {
 
     let schema = z.union([z.string(), z.number(), z.boolean()]);
     if (field.fieldType === 'stepper') {
-      schema = z.coerce.number({ error: `${field.label} must be a number.` });
+      schema = z.union([z.string(), z.number()]).pipe(z.coerce.number({ error: `${field.label} must be a number.` }));
       if (field.min !== undefined) schema = schema.refine((value) => value >= field.min, `${field.label} must be at least ${field.min}.`);
       if (field.max !== undefined) schema = schema.refine((value) => value <= field.max, `${field.label} must be ${field.max} or fewer.`);
-    } else if (typeof rawValue === 'string') {
+    } else if (['text', 'date'].includes(field.fieldType)) {
       schema = z.string();
       if (field.minLength !== undefined) schema = schema.min(field.minLength, `${field.label} must be at least ${field.minLength} characters.`);
       if (field.maxLength !== undefined) schema = schema.max(field.maxLength, `${field.label} must be ${field.maxLength} characters or fewer.`);
@@ -46,10 +47,10 @@ export function validateStep(fields, formData, used) {
         try { schema = schema.regex(new RegExp(field.pattern), `${field.label} has an invalid format.`); } catch { /* Config schema catches invalid patterns on the server. */ }
       }
       if (field.fieldType === 'date') {
-        schema = schema.refine((value) => !Number.isNaN(Date.parse(value)), `${field.label} must be a valid date.`);
+        schema = schema.refine((value) => Number.isFinite(dateNumber(value)), `${field.label} must be a valid date.`);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        schema = schema.refine((value) => new Date(`${value}T00:00:00`) >= today, `${field.label} cannot be in the past.`);
+        if (!field.allowPast) schema = schema.refine((value) => new Date(`${value}T00:00:00`) >= today, `${field.label} cannot be in the past.`);
       }
     }
 
@@ -58,14 +59,6 @@ export function validateStep(fields, formData, used) {
 
     if (field.fieldType === 'date' && field.afterField && formData[field.afterField] && rawValue <= formData[field.afterField]) {
       errors[field.fieldId] = `${field.label} must be after ${field.afterField.replace(/([A-Z])/g, ' $1').toLowerCase()}.`;
-    }
-  }
-
-  // Catch common cross-field date mistakes only when both fields are on this step.
-  const dates = fields.filter((field) => field.fieldType === 'date');
-  for (const field of dates) {
-    if (field.afterField && formData[field.fieldId] && formData[field.afterField] && formData[field.fieldId] <= formData[field.afterField]) {
-      errors[field.fieldId] = `${field.label} must be after the previous date.`;
     }
   }
 

@@ -14,7 +14,7 @@ export function DateField({ field, value = '', onChange, error, formData = {} })
   const afterValue = field.afterField ? formData[field.afterField] : '';
   const minDate = afterValue
     ? (() => { const next = new Date(`${afterValue}T00:00:00`); next.setDate(next.getDate() + 1); return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`; })()
-    : (field.minDate || localToday);
+    : (field.allowPast ? undefined : localToday);
 
   return (
     <div className="field-group">

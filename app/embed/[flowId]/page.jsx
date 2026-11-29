@@ -1,3 +1,4 @@
+import { themeStyle } from '../../../src/lib/flowLayout.js';
 import { notFound } from 'next/navigation';
 import { FlowEngine } from '../../../src/engine/FlowEngine';
 import { FlowErrorBoundary } from '../../../src/engine/FlowErrorBoundary';
@@ -14,8 +15,8 @@ export default async function EmbedPage({ params }) {
   const { config } = flow;
 
   return (
-    <main className="embed-flow" style={{ '--blue': config.brand?.primaryColor }}>
-      <h1>{config.brand?.name ?? config.flowTitle}</h1>
+    <main className="embed-flow" style={themeStyle(config)}>
+      <h1>{config.branding.name}</h1>
       <FlowErrorBoundary key={flowId}><FlowEngine config={config} embedded /></FlowErrorBoundary>
     </main>
   );

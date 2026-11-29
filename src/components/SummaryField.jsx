@@ -1,43 +1,16 @@
-/**
- * SummaryField.jsx
- *
- * Displays all collected form data as a readable summary table on the final step.
- * This is a display-only component — it does not accept user input.
- *
- * It receives the entire `formData` object and `config` (so it can look up
- * human-readable labels for each fieldId) and renders a neat list of key→value pairs.
- *
- * Important: this component never hardcodes field names. It reads labels from the
- * config, so it works for any flow — flight, hotel, or any future type.
- */
-export function SummaryField({ config, formData }) {
-  // Build a flat lookup of fieldId → label from all steps in the config
-  const labelMap = {};
-  for (const step of config.steps) {
-    for (const field of step.fields) {
-      if (field.fieldType !== 'summary') {
-        labelMap[field.fieldId] = field.label;
-      }
-    }
-  }
+import { fieldsFor, stepsFor } from '../lib/flowLayout';
 
-  // Only show entries that the user actually filled in
-  const entries = Object.entries(formData).filter(([, v]) => {
-    return v !== undefined && v !== null && String(v).trim() !== '';
-  });
-
-  if (entries.length === 0) {
-    return <p className="summary-empty">No details entered yet.</p>;
-  }
-
+export function SummaryField({ config, formData, labels = {} }) {
+  const fields = stepsFor(config).flatMap((step) => fieldsFor(config, step, formData));
+  const entries = fields.filter(({ fieldId }) => Object.hasOwn(formData, fieldId));
+  if (!entries.length) return <p>No answers to review yet.</p>;
   return (
-    <div className="summary-table">
-      {entries.map(([fieldId, value]) => (
-        <div key={fieldId} className="summary-row">
-          <span className="summary-key">{labelMap[fieldId] || fieldId}</span>
-          <span className="summary-value">{String(value)}</span>
-        </div>
-      ))}
-    </div>
+    <dl className="summary-table">
+      {entries.map(({ fieldId, label, options }) => {
+        const value = formData[fieldId];
+        const display = labels[fieldId] ?? options?.find((option) => option.value === value)?.label ?? value;
+        return <div className="summary-row" key={fieldId}><dt className="summary-key">{label}</dt><dd className="summary-value">{String(display)}</dd></div>;
+      })}
+    </dl>
   );
 }

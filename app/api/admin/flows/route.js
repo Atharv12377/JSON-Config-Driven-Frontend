@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export const GET = withApiLog('/api/admin/flows', () => {
-  const flows = getFlowConfigs().map(({ id, config }) => ({ id, flowTitle: config.flowTitle, steps: config.steps.length }));
+  const flows = getFlowConfigs().map(({ id, config }) => ({ id, flowTitle: config.title, steps: config.layout.flow.length }));
   return NextResponse.json({ flows });
 });
 
