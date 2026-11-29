@@ -1,0 +1,103 @@
+{
+  "flowId": "class-booking",
+  "flowTitle": "Class Booking",
+  "submitEndpoint": "/api/bookings",
+  "bookingRules": {
+    "resourceField": "session",
+    "scopeFields": [
+      "subject"
+    ],
+    "seatsField": "seats"
+  },
+  "steps": [
+    {
+      "stepId": "subject",
+      "title": "Choose a subject",
+      "fields": [
+        {
+          "fieldId": "subject",
+          "fieldType": "dropdown",
+          "label": "Subject",
+          "required": true,
+          "options": [
+            {
+              "value": "French",
+              "label": "French"
+            },
+            {
+              "value": "Data Structures and Algorithms",
+              "label": "Data Structures and Algorithms"
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "target": "session"
+        }
+      ]
+    },
+    {
+      "stepId": "session",
+      "title": "Choose a session",
+      "fields": [
+        {
+          "fieldId": "session",
+          "fieldType": "slotPicker",
+          "label": "Session",
+          "required": true,
+          "options": [
+            {
+              "value": "sat-10",
+              "label": "Saturday, 10:00 AM",
+              "capacity": 8
+            },
+            {
+              "value": "sun-11",
+              "label": "Sunday, 11:00 AM",
+              "capacity": 6
+            }
+          ],
+          "availability": {
+            "dependsOn": [
+              "subject"
+            ]
+          }
+        },
+        {
+          "fieldId": "seats",
+          "fieldType": "stepper",
+          "label": "Seats",
+          "required": true,
+          "min": 1,
+          "max": 8,
+          "defaultValue": 1
+        }
+      ],
+      "transitions": [
+        {
+          "target": "summary"
+        }
+      ]
+    },
+    {
+      "stepId": "summary",
+      "title": "Review your booking",
+      "fields": [
+        {
+          "fieldId": "summary",
+          "fieldType": "summary",
+          "label": "Booking summary"
+        }
+      ],
+      "transitions": []
+    }
+  ],
+  "brand": {
+    "name": "Classes",
+    "primaryColor": "#28637d"
+  },
+  "icon": "?",
+  "description": "Find a class session and see how many seats are still available.",
+  "listedOnMarketplace": true
+}

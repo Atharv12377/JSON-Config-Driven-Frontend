@@ -3,6 +3,7 @@ import { z } from 'zod';
 const optionSchema = z.object({
   value: z.union([z.string(), z.number()]),
   label: z.string().min(1),
+  capacity: z.number().int().positive().optional(),
 });
 
 const conditionSchema = z.object({
@@ -13,7 +14,7 @@ const conditionSchema = z.object({
 
 const fieldSchema = z.object({
   fieldId: z.string().min(1),
-  fieldType: z.enum(['text', 'dropdown', 'date', 'radio', 'stepper', 'summary']),
+  fieldType: z.enum(['text', 'dropdown', 'date', 'radio', 'stepper', 'summary', 'slotPicker', 'seatMap']),
   label: z.string().min(1),
   placeholder: z.string().optional(),
   required: z.boolean().optional().default(false),
@@ -26,9 +27,15 @@ const fieldSchema = z.object({
   pattern: z.string().optional(),
   minDate: z.string().optional(),
   afterField: z.string().optional(),
+  rows: z.array(z.string().regex(/^[A-Za-z]+$/)).min(1).optional(),
+  seatsPerRow: z.number().int().positive().optional(),
+  availability: z.object({ dependsOn: z.array(z.string().min(1)) }).optional(),
 }).superRefine((field, ctx) => {
-  if (['dropdown', 'radio'].includes(field.fieldType) && (!field.options || field.options.length === 0)) {
+  if (['dropdown', 'radio', 'slotPicker'].includes(field.fieldType) && (!field.options || field.options.length === 0)) {
     ctx.addIssue({ code: 'custom', message: `${field.fieldId} requires at least one option.`, path: ['options'] });
+  }
+  if (field.fieldType === 'seatMap' && (!field.rows || !field.seatsPerRow || new Set(field.rows).size !== field.rows.length)) {
+    ctx.addIssue({ code: 'custom', message: 'Seat maps require unique row letters and a positive seat count.', path: ['rows'] });
   }
   if (field.min !== undefined && field.max !== undefined && field.min > field.max) {
     ctx.addIssue({ code: 'custom', message: `${field.fieldId} has min greater than max.`, path: ['max'] });
@@ -56,7 +63,19 @@ export const flowConfigSchema = z.object({
   flowId: z.string().min(1),
   flowTitle: z.string().min(1),
   description: z.string().max(240).optional(),
+  brand: z.object({
+    name: z.string().min(1).max(80),
+    primaryColor: z.string().regex(/^#[0-9a-f]{6}$/i),
+  }).optional(),
+  listedOnMarketplace: z.boolean().optional(),
+  icon: z.string().max(12).optional(),
+  benefits: z.array(z.string().min(1).max(120)).max(8).optional(),
   submitEndpoint: z.string().startsWith('/api/'),
+  bookingRules: z.object({
+    resourceField: z.string().min(1),
+    scopeFields: z.array(z.string().min(1)),
+    seatsField: z.string().min(1).optional(),
+  }).optional(),
   steps: z.array(stepSchema).min(1),
 }).superRefine((config, ctx) => {
   const stepIds = new Set();
@@ -79,10 +98,24 @@ export const flowConfigSchema = z.object({
   });
 
   const allFields = new Set(config.steps.flatMap((step) => step.fields.map((field) => field.fieldId)));
+  if (config.bookingRules) {
+    const { resourceField, scopeFields, seatsField } = config.bookingRules;
+    const bookingFields = [resourceField, ...scopeFields, ...(seatsField ? [seatsField] : [])];
+    if (new Set(bookingFields).size !== bookingFields.length || bookingFields.some((id) => !allFields.has(id))) {
+      ctx.addIssue({ code: 'custom', message: 'Booking rules must reference distinct existing fields.', path: ['bookingRules'] });
+    }
+  }
   config.steps.forEach((step, stepIndex) => {
     step.fields.forEach((field, fieldIndex) => {
       if (field.afterField && !allFields.has(field.afterField)) {
         ctx.addIssue({ code: 'custom', message: `afterField "${field.afterField}" does not exist.`, path: ['steps', stepIndex, 'fields', fieldIndex, 'afterField'] });
+      }
+      if (field.availability) {
+        const rules = config.bookingRules;
+        const dependencies = new Set(field.availability.dependsOn);
+        if (!rules || rules.resourceField !== field.fieldId || dependencies.size !== rules.scopeFields.length || !rules.scopeFields.every((id) => dependencies.has(id))) {
+          ctx.addIssue({ code: 'custom', message: 'Availability must match the booking resource and scope fields.', path: ['steps', stepIndex, 'fields', fieldIndex, 'availability'] });
+        }
       }
     });
     step.transitions.forEach((transition, transitionIndex) => {

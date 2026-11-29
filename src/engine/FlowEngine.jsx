@@ -8,6 +8,9 @@ import { DateField } from '../components/DateField';
 import { RadioGroupField } from '../components/RadioGroupField';
 import { NumberStepperField } from '../components/NumberStepperField';
 import { SummaryField } from '../components/SummaryField';
+import { SlotPickerField } from '../components/SlotPickerField';
+import { SeatMapField } from '../components/SeatMapField';
+import { useAvailability } from './useAvailability';
 
 const FIELD_REGISTRY = {
   text: TextField,
@@ -16,13 +19,17 @@ const FIELD_REGISTRY = {
   radio: RadioGroupField,
   stepper: NumberStepperField,
   summary: SummaryField,
+  slotPicker: SlotPickerField,
+  seatMap: SeatMapField,
 };
 
-export function FlowEngine({ config }) {
+export function FlowEngine({ config, embedded = false }) {
   const {
-    currentStep, formData, errors, history, isSubmitted, isSubmitting,
+    currentStep, formData, errors, history, isSubmitted, reference, isSubmitting,
     submitError, updateField, goNext, goBack, submit,
   } = useFlowState(config);
+  const availabilityField = currentStep?.fields.find((field) => field.availability);
+  const availability = useAvailability(config.flowId, availabilityField, formData);
 
   if (!currentStep) {
     return <div className="flow-page-error" role="alert">The current step is missing from this booking configuration.</div>;
@@ -32,17 +39,17 @@ export function FlowEngine({ config }) {
     return (
       <section className="engine-confirmed" aria-live="polite">
         <div className="confirmed-check" aria-label="Request accepted" />
-        <h2 className="confirmed-title">Booking request received</h2>
+        <h2 className="confirmed-title">{config.bookingRules ? 'Booking confirmed' : 'Booking request received'}</h2>
         <p className="confirmed-sub">
-          Your {config.flowTitle.toLowerCase()} request was accepted by the demo API.
-          This prototype does not make a real reservation or process a payment.
+          {config.bookingRules ? 'Your booking was saved.' : 'The demo API received your request.'}
+          {reference && <> Reference <strong>{reference}</strong>.</>}
         </p>
         <hr className="confirmed-divider" />
         <p className="confirmed-summary-label">Request summary</p>
         <div className="confirmed-summary"><SummaryField config={config} formData={formData} /></div>
-        <div className="confirmation-actions">
+        {!embedded && <div className="confirmation-actions">
           <Link href="/" className="btn btn--primary">Back to all flows <span aria-hidden="true">↗</span></Link>
-        </div>
+        </div>}
       </section>
     );
   }
@@ -82,10 +89,13 @@ export function FlowEngine({ config }) {
               onChange={updateField}
               error={errors[field.fieldId]}
               formData={formData}
+              used={field === availabilityField ? availability.used : undefined}
+              waiting={field === availabilityField && availability.waiting}
             />
           );
         })}
       </div>
+      {availability.message && <p role="status">{availability.message}</p>}
 
       {submitError && <p className="field-error flow-submit-error" role="alert">{submitError}</p>}
       <div className="engine-nav-divider" />
@@ -97,7 +107,7 @@ export function FlowEngine({ config }) {
               {isSubmitting ? 'Submitting…' : 'Submit booking request'}
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={goNext} id="btn-next">Continue</button>
+            <button type="button" className="btn btn--primary" onClick={() => goNext(availability.used)} id="btn-next" disabled={availability.waiting}>Continue</button>
           )}
         </div>
       </div>

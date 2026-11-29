@@ -9,6 +9,8 @@ const configFiles = [
   'src/configs/flight-booking.json',
   'src/configs/hotel-booking.json',
   'src/configs/movie-booking.json',
+  'src/configs/salon-booking.json',
+  'src/configs/class-booking.json',
 ];
 
 for (const file of configFiles) {

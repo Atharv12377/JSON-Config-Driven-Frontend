@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { withApiLog } from '../../../../src/lib/apiLog.js';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { validateFlowConfig } from '../../../../src/lib/flowSchema.js';
 import { getFlowConfigs } from '../../../../src/lib/flowRegistry.js';
@@ -8,7 +9,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const CONFIG_DIR = path.join(process.cwd(), 'src', 'configs');
 
-export async function GET() {
+async function handleGET() {
   try {
     return NextResponse.json({ flows: getFlowConfigs().map(({ id, config }) => ({ id, flowTitle: config.flowTitle, steps: config.steps.length })) });
   } catch (error) {
@@ -16,7 +17,7 @@ export async function GET() {
   }
 }
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     const payload = await request.json();
     const config = validateFlowConfig(payload);
@@ -36,3 +37,7 @@ export async function POST(request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }
+
+export const GET = withApiLog('/api/admin/flows', handleGET);
+
+export const POST = withApiLog('/api/admin/flows', handlePOST);
