@@ -3,6 +3,7 @@ import { z } from 'zod';
 const optionSchema = z.object({
   value: z.union([z.string(), z.number()]),
   label: z.string().min(1),
+  capacity: z.number().int().positive().optional(),
 });
 
 const conditionSchema = z.object({
@@ -57,6 +58,11 @@ export const flowConfigSchema = z.object({
   flowTitle: z.string().min(1),
   description: z.string().max(240).optional(),
   submitEndpoint: z.string().startsWith('/api/'),
+  bookingRules: z.object({
+    resourceField: z.string().min(1),
+    scopeFields: z.array(z.string().min(1)),
+    seatsField: z.string().min(1).optional(),
+  }).optional(),
   steps: z.array(stepSchema).min(1),
 }).superRefine((config, ctx) => {
   const stepIds = new Set();
@@ -79,6 +85,13 @@ export const flowConfigSchema = z.object({
   });
 
   const allFields = new Set(config.steps.flatMap((step) => step.fields.map((field) => field.fieldId)));
+  if (config.bookingRules) {
+    const { resourceField, scopeFields, seatsField } = config.bookingRules;
+    const bookingFields = [resourceField, ...scopeFields, ...(seatsField ? [seatsField] : [])];
+    if (new Set(bookingFields).size !== bookingFields.length || bookingFields.some((id) => !allFields.has(id))) {
+      ctx.addIssue({ code: 'custom', message: 'Booking rules must reference distinct existing fields.', path: ['bookingRules'] });
+    }
+  }
   config.steps.forEach((step, stepIndex) => {
     step.fields.forEach((field, fieldIndex) => {
       if (field.afterField && !allFields.has(field.afterField)) {

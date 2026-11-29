@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Home } from './pages/Home';
-import { FlowPage } from './pages/FlowPage';
+import { Home } from './legacy/Home';
+import { FlowPage } from './legacy/FlowPage';
 import './styles/globals.css';
 
 /**
