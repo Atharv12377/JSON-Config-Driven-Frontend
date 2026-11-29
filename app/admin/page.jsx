@@ -1,12 +1,20 @@
 import Link from 'next/link';
 import { DeleteFlowButton } from '../../src/components/admin/DeleteFlowButton';
 import { PROTECTED_FLOWS } from '../../src/lib/protectedFlows.js';
+import { readBookings } from '../../src/lib/bookingStore.js';
 import { getFlowConfigs } from '../../src/lib/flowRegistry.js';
 
 export const dynamic = 'force-dynamic';
 
 export default function AdminPage() {
   const flows = getFlowConfigs();
+  let bookings = [];
+  let bookingError = '';
+  try {
+    bookings = readBookings().reverse();
+  } catch {
+    bookingError = 'Unable to load bookings.';
+  }
   return (
     <main className="admin-shell">
       <header className="admin-header">
@@ -16,6 +24,20 @@ export default function AdminPage() {
       <section className="admin-hero">
         <div><span className="section-kicker">WORKSPACE / CONFIGURATION</span><h1>Booking flow studio</h1><p>Create booking experiences without writing JSON or changing frontend code.</p></div>
         <div className="builder-success-actions"><Link href="/admin/flows/upload" className="admin-outline-button">Upload JSON</Link><Link href="/admin/flows/new" className="admin-primary-button">Create a flow</Link></div>
+      </section>
+      <section className="admin-list-section">
+        <h2>Bookings</h2>
+        {bookingError ? <p role="alert">{bookingError}</p> : bookings.length === 0 ? <p>No bookings yet.</p> : (
+          <div className="admin-bookings">
+            <table>
+              <thead><tr><th>Reference</th><th>Flow</th><th>Resource</th><th>Units</th><th>Created (UTC)</th></tr></thead>
+              <tbody>{bookings.map((booking) => (
+                <tr key={booking.reference}><td>{booking.reference}</td><td>{booking.flowId}</td>
+                  <td>{booking.resource}</td><td>{booking.units}</td><td>{booking.createdAt}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
       </section>
       <section className="admin-stats" aria-label="Workspace summary">
         <div className="admin-stat"><span>Available flows</span><strong>{flows.length}</strong><small>Configurations detected</small></div>
