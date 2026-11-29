@@ -4,6 +4,7 @@ import { getFlowConfigById } from '../../../src/lib/flowRegistry.js';
 import { saveBooking } from '../../../src/lib/bookingStore.js';
 import { validateStep } from '../../../src/engine/validateStep.js';
 import { evaluateTransitions } from '../../../src/engine/evaluateTransitions.js';
+import { resourceOptions } from '../../../src/lib/resourceOptions.js';
 
 const requestSchema = z.object({
   flowId: z.string().min(1),
@@ -35,7 +36,7 @@ export async function POST(request) {
     const { resourceField, scopeFields, seatsField } = rules;
     const field = activeFields.find(({ fieldId }) => fieldId === resourceField);
     const resource = String(booking[resourceField] ?? '');
-    const option = field?.options?.find(({ value }) => String(value) === resource);
+    const option = resourceOptions(field).find(({ value }) => String(value) === resource);
     const scope = Object.fromEntries(scopeFields.map((key) => [key, String(booking[key] ?? '')]));
     const units = seatsField ? Number(booking[seatsField]) : 1;
     if (!option || Object.values(scope).some((value) => !value.trim()) || !Number.isSafeInteger(units) || units < 1) {

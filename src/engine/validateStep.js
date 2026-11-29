@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { resourceOptions } from '../lib/resourceOptions.js';
 
 /** Validate the active step from rules declared in its JSON configuration. */
-export function validateStep(fields, formData) {
+export function validateStep(fields, formData, used) {
   const errors = {};
 
   for (const field of fields) {
@@ -14,6 +15,14 @@ export function validateStep(fields, formData) {
       continue;
     }
     if (isEmpty) continue;
+
+    if (['slotPicker', 'seatMap'].includes(field.fieldType)) {
+      const option = resourceOptions(field).find(({ value }) => String(value) === String(rawValue));
+      if (!option || (used?.[option.value] ?? 0) >= (option.capacity ?? 1)) {
+        errors[field.fieldId] = `Choose an available ${field.label.toLowerCase()}.`;
+      }
+      continue;
+    }
 
     let schema = z.union([z.string(), z.number(), z.boolean()]);
     if (field.fieldType === 'stepper') {

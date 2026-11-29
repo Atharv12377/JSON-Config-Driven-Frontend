@@ -8,6 +8,9 @@ import { DateField } from '../components/DateField';
 import { RadioGroupField } from '../components/RadioGroupField';
 import { NumberStepperField } from '../components/NumberStepperField';
 import { SummaryField } from '../components/SummaryField';
+import { SlotPickerField } from '../components/SlotPickerField';
+import { SeatMapField } from '../components/SeatMapField';
+import { useAvailability } from './useAvailability';
 
 const FIELD_REGISTRY = {
   text: TextField,
@@ -16,6 +19,8 @@ const FIELD_REGISTRY = {
   radio: RadioGroupField,
   stepper: NumberStepperField,
   summary: SummaryField,
+  slotPicker: SlotPickerField,
+  seatMap: SeatMapField,
 };
 
 export function FlowEngine({ config }) {
@@ -23,6 +28,8 @@ export function FlowEngine({ config }) {
     currentStep, formData, errors, history, isSubmitted, isSubmitting,
     submitError, updateField, goNext, goBack, submit,
   } = useFlowState(config);
+  const availabilityField = currentStep?.fields.find((field) => field.availability);
+  const availability = useAvailability(config.flowId, availabilityField, formData);
 
   if (!currentStep) {
     return <div className="flow-page-error" role="alert">The current step is missing from this booking configuration.</div>;
@@ -82,10 +89,13 @@ export function FlowEngine({ config }) {
               onChange={updateField}
               error={errors[field.fieldId]}
               formData={formData}
+              used={field === availabilityField ? availability.used : undefined}
+              waiting={field === availabilityField && availability.waiting}
             />
           );
         })}
       </div>
+      {availability.message && <p role="status">{availability.message}</p>}
 
       {submitError && <p className="field-error flow-submit-error" role="alert">{submitError}</p>}
       <div className="engine-nav-divider" />
@@ -97,7 +107,7 @@ export function FlowEngine({ config }) {
               {isSubmitting ? 'Submitting…' : 'Submit booking request'}
             </button>
           ) : (
-            <button type="button" className="btn btn--primary" onClick={goNext} id="btn-next">Continue</button>
+            <button type="button" className="btn btn--primary" onClick={() => goNext(availability.used)} id="btn-next" disabled={availability.waiting}>Continue</button>
           )}
         </div>
       </div>

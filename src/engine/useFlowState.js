@@ -27,14 +27,14 @@ function createFlowStore(config) {
       delete errors[fieldId];
       return { formData: { ...state.formData, [fieldId]: value }, errors, submitError: '' };
     }),
-    goNext: () => {
+    goNext: (used) => {
       const state = get();
       const step = config.steps.find((item) => item.stepId === state.currentStepId);
       if (!step) {
         set({ submitError: 'The current step is missing from the flow configuration.' });
         return;
       }
-      const errors = validateStep(step.fields, state.formData);
+      const errors = validateStep(step.fields, state.formData, used);
       if (Object.keys(errors).length) {
         set({ errors });
         return;

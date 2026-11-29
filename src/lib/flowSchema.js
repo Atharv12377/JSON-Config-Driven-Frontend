@@ -14,7 +14,7 @@ const conditionSchema = z.object({
 
 const fieldSchema = z.object({
   fieldId: z.string().min(1),
-  fieldType: z.enum(['text', 'dropdown', 'date', 'radio', 'stepper', 'summary']),
+  fieldType: z.enum(['text', 'dropdown', 'date', 'radio', 'stepper', 'summary', 'slotPicker', 'seatMap']),
   label: z.string().min(1),
   placeholder: z.string().optional(),
   required: z.boolean().optional().default(false),
@@ -27,9 +27,15 @@ const fieldSchema = z.object({
   pattern: z.string().optional(),
   minDate: z.string().optional(),
   afterField: z.string().optional(),
+  rows: z.array(z.string().regex(/^[A-Za-z]+$/)).min(1).optional(),
+  seatsPerRow: z.number().int().positive().optional(),
+  availability: z.object({ dependsOn: z.array(z.string().min(1)) }).optional(),
 }).superRefine((field, ctx) => {
-  if (['dropdown', 'radio'].includes(field.fieldType) && (!field.options || field.options.length === 0)) {
+  if (['dropdown', 'radio', 'slotPicker'].includes(field.fieldType) && (!field.options || field.options.length === 0)) {
     ctx.addIssue({ code: 'custom', message: `${field.fieldId} requires at least one option.`, path: ['options'] });
+  }
+  if (field.fieldType === 'seatMap' && (!field.rows || !field.seatsPerRow || new Set(field.rows).size !== field.rows.length)) {
+    ctx.addIssue({ code: 'custom', message: 'Seat maps require unique row letters and a positive seat count.', path: ['rows'] });
   }
   if (field.min !== undefined && field.max !== undefined && field.min > field.max) {
     ctx.addIssue({ code: 'custom', message: `${field.fieldId} has min greater than max.`, path: ['max'] });
@@ -96,6 +102,13 @@ export const flowConfigSchema = z.object({
     step.fields.forEach((field, fieldIndex) => {
       if (field.afterField && !allFields.has(field.afterField)) {
         ctx.addIssue({ code: 'custom', message: `afterField "${field.afterField}" does not exist.`, path: ['steps', stepIndex, 'fields', fieldIndex, 'afterField'] });
+      }
+      if (field.availability) {
+        const rules = config.bookingRules;
+        const dependencies = new Set(field.availability.dependsOn);
+        if (!rules || rules.resourceField !== field.fieldId || dependencies.size !== rules.scopeFields.length || !rules.scopeFields.every((id) => dependencies.has(id))) {
+          ctx.addIssue({ code: 'custom', message: 'Availability must match the booking resource and scope fields.', path: ['steps', stepIndex, 'fields', fieldIndex, 'availability'] });
+        }
       }
     });
     step.transitions.forEach((transition, transitionIndex) => {
