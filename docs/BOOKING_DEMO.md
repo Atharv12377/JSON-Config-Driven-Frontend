@@ -1,5 +1,7 @@
 # FlowEngine demo and verification
 
+This report records the original file-backed demo. For the current MongoDB setup and demo, use [RUN.md](RUN.md).
+
 ## Run the production demo
 
 From the project folder, run `npm install` if dependencies are missing. Create `.env.local` with `ADMIN_PASSWORD=your-local-demo-password`, then run:

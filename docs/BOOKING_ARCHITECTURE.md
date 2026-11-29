@@ -1,5 +1,7 @@
 # FlowEngine booking architecture
 
+This note describes the original file-backed architecture. The [MongoDB backend plan](BACKEND_PLAN.md) covers the current storage design.
+
 A business supplies a JSON file. An administrator uploads it, and the same Next.js application renders the resulting booking flow on the marketplace or in an iframe. The application owns the booking API and keeps the demo's reservations on the server.
 
 ```mermaid

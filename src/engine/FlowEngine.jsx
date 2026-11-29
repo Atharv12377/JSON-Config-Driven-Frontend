@@ -41,7 +41,7 @@ export function FlowEngine({ config, embedded = false }) {
         <div className="confirmed-check" aria-label="Request accepted" />
         <h2 className="confirmed-title">{config.bookingRules ? 'Booking confirmed' : 'Booking request received'}</h2>
         <p className="confirmed-sub">
-          {config.bookingRules ? 'Your booking was saved.' : 'The demo API received your request.'}
+          {config.bookingRules ? 'Your booking was saved.' : 'Your request was saved.'}
           {reference && <> Reference <strong>{reference}</strong>.</>}
         </p>
         <hr className="confirmed-divider" />

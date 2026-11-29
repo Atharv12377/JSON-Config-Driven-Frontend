@@ -7,8 +7,12 @@ export function withApiLog(route, handler) {
   return async (...args) => {
     try {
       return logApiResponse(route, await handler(...args));
-    } catch {
-      return logApiResponse(route, Response.json({ error: 'Unexpected server error.' }, { status: 500 }));
+    } catch (error) {
+      const databaseOffline = ['MongoNetworkError', 'MongoNetworkTimeoutError', 'MongoServerSelectionError', 'MongooseServerSelectionError', 'MongoNotConnectedError'].includes(error?.name);
+      const status = databaseOffline ? 503 : (error?.status ?? 500);
+      const message = databaseOffline ? 'Unable to reach MongoDB. Check the connection settings.'
+        : status === 500 ? 'Unexpected server error.' : error.message;
+      return logApiResponse(route, Response.json({ error: message }, { status }));
     }
   };
 }

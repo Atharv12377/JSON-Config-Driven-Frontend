@@ -43,7 +43,7 @@ export default async function BookingFlowPage({ params }) {
           <div className="aside-rule" />
           <p className="aside-list-heading">WHAT TO EXPECT</p>
           <ul className="aside-benefits">{benefits.map((benefit) => <li key={benefit}><span>✓</span>{benefit}</li>)}</ul>
-          <div className="aside-help"><span className="help-mark">i</span><p><strong>Demo experience</strong><br />{config.bookingRules ? 'Reservations are saved in this demo.' : 'This flow simulates booking requests.'}</p></div>
+          <div className="aside-help"><span className="help-mark">i</span><p><strong>Demo experience</strong><br />{config.bookingRules ? 'Reservations are saved in this demo.' : 'This flow saves your request for review.'}</p></div>
         </aside>
 
         <section className="flow-main-content" aria-label={`${config.flowTitle} form`}>

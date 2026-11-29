@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+export const bookingRequestSchema = z.object({
+  flowId: z.string().min(1),
+  booking: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
+});
+
 const optionSchema = z.object({
   value: z.union([z.string(), z.number()]),
   label: z.string().min(1),
@@ -130,5 +135,7 @@ export const flowConfigSchema = z.object({
 });
 
 export function validateFlowConfig(config) {
-  return flowConfigSchema.parse(config);
+  const parsed = flowConfigSchema.parse(config);
+  if (parsed.submitEndpoint.startsWith('/api/mock/')) parsed.submitEndpoint = '/api/bookings';
+  return parsed;
 }

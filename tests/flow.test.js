@@ -20,6 +20,12 @@ for (const file of configFiles) {
   });
 }
 
+test('older mock submit URLs resolve to the booking API', async () => {
+  const config = JSON.parse(await readFile(new URL('../src/configs/flight-booking.json', import.meta.url), 'utf8'));
+  config.submitEndpoint = '/api/mock/flights';
+  assert.equal(validateFlowConfig(config).submitEndpoint, '/api/bookings');
+});
+
 test('conditional transitions choose the first matching target', () => {
   const transitions = [
     { condition: { field: 'tripType', operator: 'eq', value: 'round-trip' }, target: 'return-dates' },
