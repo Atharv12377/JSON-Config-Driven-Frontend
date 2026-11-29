@@ -23,7 +23,7 @@ const FIELD_REGISTRY = {
   seatMap: SeatMapField,
 };
 
-export function FlowEngine({ config }) {
+export function FlowEngine({ config, embedded = false }) {
   const {
     currentStep, formData, errors, history, isSubmitted, reference, isSubmitting,
     submitError, updateField, goNext, goBack, submit,
@@ -47,9 +47,9 @@ export function FlowEngine({ config }) {
         <hr className="confirmed-divider" />
         <p className="confirmed-summary-label">Request summary</p>
         <div className="confirmed-summary"><SummaryField config={config} formData={formData} /></div>
-        <div className="confirmation-actions">
+        {!embedded && <div className="confirmation-actions">
           <Link href="/" className="btn btn--primary">Back to all flows <span aria-hidden="true">↗</span></Link>
-        </div>
+        </div>}
       </section>
     );
   }

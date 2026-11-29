@@ -1,5 +1,7 @@
 'use client';
 
+import { EmbedSnippet } from './EmbedSnippet';
+
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
@@ -149,7 +151,7 @@ export function FlowBuilder() {
         </div>
         <div className="builder-actions"><Link href="/admin" className="admin-outline-button">Cancel</Link><button type="submit" className="admin-primary-button" disabled={saving}>{saving ? 'Saving configuration…' : 'Generate JSON & publish ↗'}</button></div>
         {error && <div className="builder-message builder-message--error" role="alert">{error}</div>}
-        {createdUrl && <div className="builder-message builder-message--success" role="status"><strong>Your flow has been created!</strong><p>The JSON configuration was generated and saved. Your new booking page is ready.</p><div className="builder-success-actions"><Link href={createdUrl} className="admin-primary-button">Open booking flow ↗</Link><Link href="/admin" className="admin-outline-button">Back to admin</Link></div></div>}
+        {createdUrl && <div className="builder-message builder-message--success" role="status"><strong>Your flow has been created!</strong><p>The JSON configuration was generated and saved. Your new booking page is ready.</p><div className="builder-success-actions"><Link href={createdUrl} className="admin-primary-button">Open booking flow ↗</Link><Link href="/admin" className="admin-outline-button">Back to admin</Link></div><EmbedSnippet id={createdUrl.split('/').at(-1)} /></div>}
       </section>
       <aside className="builder-sidebar">
         <div className="builder-preview-card"><span className="section-kicker">LIVE STRUCTURE</span><h3>{title || 'Your booking flow'}</h3><p>{description || 'Your description will appear here.'}</p><div className="preview-step-list">{steps.map((step, index) => <div className="preview-step" key={`${step.stepId}-preview-${index}`}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{step.title || `Step ${index + 1}`}</strong><small>{step.fields.length} {step.fields.length === 1 ? 'field' : 'fields'}</small></div></div>)}</div><div className="preview-json-note"><span>{'{ }'}</span><p><strong>JSON, handled for you</strong><small>We generate the configuration from your choices and validate it before saving.</small></p></div></div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { EmbedSnippet } from './EmbedSnippet';
 
 export function FlowUpload() {
   const [json, setJson] = useState('');
@@ -48,7 +49,7 @@ export function FlowUpload() {
       <label className="admin-label">Flow JSON<textarea rows={15} value={json} onChange={(event) => setJson(event.target.value)} required /></label>
       <button className="admin-primary-button" disabled={saving}>{saving ? 'Publishing…' : 'Publish flow'}</button>
       {error && <p className="builder-message builder-message--error" role="alert">{error}</p>}
-      {result && <p role="status">Flow published. <a href={result.url}>Open booking page</a></p>}
+      {result && <div><p role="status">Flow published. <a href={result.url}>Open booking page</a></p><EmbedSnippet id={result.id} /></div>}
     </form>
   );
 }
