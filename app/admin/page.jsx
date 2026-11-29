@@ -12,8 +12,8 @@ export default async function AdminPage() {
   let bookingError = '';
   try {
     bookings = await readBookings();
-  } catch {
-    bookingError = 'Unable to load bookings.';
+  } catch (error) {
+    bookingError = error.status === 503 ? error.message : 'Unable to load bookings.';
   }
   return (
     <main className="admin-shell">
