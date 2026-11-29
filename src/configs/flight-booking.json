@@ -155,5 +155,12 @@
       ],
       "transitions": []
     }
-  ]
+  ],
+  "brand": {
+    "name": "Flights",
+    "primaryColor": "#3157d5"
+  },
+  "icon": "?",
+  "description": "Plan a one-way or return trip, then review your route and travellers.",
+  "listedOnMarketplace": true
 }

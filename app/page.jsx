@@ -3,28 +3,22 @@ import { getFlowConfigs } from '../src/lib/flowRegistry.js';
 
 export const dynamic = 'force-dynamic';
 
-const FLOW_PRESENTATION = {
-  'flight-booking': { title: 'Flights', description: 'Plan a one-way trip or round journey with a guided booking flow.', tag: 'POPULAR', icon: '✈', meta: 'Route · Dates · Travellers' },
-  'hotel-booking': { title: 'Hotels', description: 'Configure your stay, choose a room type and review guest details.', tag: 'STAYS', icon: '⌂', meta: 'Destination · Stay · Guests' },
-  'movie-booking': { title: 'Movies', description: 'Explore how the same reusable engine can power another booking type.', tag: 'DEMO FLOW', icon: '▣', meta: 'Film · Format · Seats' },
-};
-
 function presentFlow({ id, config }) {
-  const known = FLOW_PRESENTATION[id] || {};
-  const title = known.title || config.flowTitle;
+  const title = config.brand?.name ?? config.flowTitle;
   const words = config.steps.map((step) => step.title).slice(0, 3);
   return {
     id,
+    color: config.brand?.primaryColor,
     title,
-    description: known.description || config.description || `Complete the ${config.flowTitle.toLowerCase()} steps in this guided booking experience.`,
-    tag: known.tag || 'NEW FLOW',
-    icon: known.icon || '◇',
-    meta: known.meta || words.join(' · '),
+    description: config.description || `Complete the ${config.flowTitle.toLowerCase()} steps in this guided booking experience.`,
+    tag: 'BOOKING FLOW',
+    icon: config.icon ?? '◇',
+    meta: words.join(' · '),
   };
 }
 
 export default function HomePage() {
-  const FLOWS = getFlowConfigs().map(presentFlow);
+  const FLOWS = getFlowConfigs().filter(({ config }) => config.listedOnMarketplace !== false).map(presentFlow);
   return (
     <main className="site-shell home-page">
       <header className="site-header">
@@ -80,8 +74,8 @@ export default function HomePage() {
           <span className="flow-count">{String(FLOWS.length).padStart(2, '0')} <span>available flows</span></span>
         </div>
         <div className="booking-grid">
-          {FLOWS.map((flow, index) => (
-            <Link key={flow.id} href={`/flow/${flow.id}`} className={`booking-card booking-card-${index + 1}`} id={`card-${flow.id}`}>
+          {FLOWS.map((flow) => (
+            <Link key={flow.id} href={`/flow/${flow.id}`} className="booking-card" id={`card-${flow.id}`} style={{ '--blue': flow.color }}>
               <div className="booking-card-head"><span className="booking-icon">{flow.icon}</span><span className="card-tag">{flow.tag}</span></div>
               <h3>{flow.title}</h3>
               <p className="booking-card-description">{flow.description}</p>

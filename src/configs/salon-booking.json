@@ -112,5 +112,12 @@
       ],
       "transitions": []
     }
-  ]
+  ],
+  "brand": {
+    "name": "Glow Salon",
+    "primaryColor": "#a13764"
+  },
+  "icon": "?",
+  "description": "Choose a service and provider, then reserve an appointment.",
+  "listedOnMarketplace": true
 }

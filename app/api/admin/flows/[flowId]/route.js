@@ -4,7 +4,7 @@ import path from 'node:path';
 
 export const runtime = 'nodejs';
 const CONFIG_DIR = path.join(process.cwd(), 'src', 'configs');
-const PROTECTED_FLOWS = new Set(['flight-booking', 'hotel-booking', 'movie-booking', 'railway-booking', 'salon-booking', 'class-booking']);
+import { PROTECTED_FLOWS } from '../../../../../src/lib/protectedFlows.js';
 
 export async function DELETE(_request, { params }) {
   const { flowId } = await params;

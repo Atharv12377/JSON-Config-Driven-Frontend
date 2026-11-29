@@ -63,6 +63,13 @@ export const flowConfigSchema = z.object({
   flowId: z.string().min(1),
   flowTitle: z.string().min(1),
   description: z.string().max(240).optional(),
+  brand: z.object({
+    name: z.string().min(1).max(80),
+    primaryColor: z.string().regex(/^#[0-9a-f]{6}$/i),
+  }).optional(),
+  listedOnMarketplace: z.boolean().optional(),
+  icon: z.string().max(12).optional(),
+  benefits: z.array(z.string().min(1).max(120)).max(8).optional(),
   submitEndpoint: z.string().startsWith('/api/'),
   bookingRules: z.object({
     resourceField: z.string().min(1),

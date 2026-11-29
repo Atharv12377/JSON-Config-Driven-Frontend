@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { DeleteFlowButton } from '../../src/components/admin/DeleteFlowButton';
+import { PROTECTED_FLOWS } from '../../src/lib/protectedFlows.js';
 import { getFlowConfigs } from '../../src/lib/flowRegistry.js';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +15,7 @@ export default function AdminPage() {
       </header>
       <section className="admin-hero">
         <div><span className="section-kicker">WORKSPACE / CONFIGURATION</span><h1>Booking flow studio</h1><p>Create booking experiences without writing JSON or changing frontend code.</p></div>
-        <Link href="/admin/flows/new" className="admin-primary-button">＋ Create a flow</Link>
+        <div className="builder-success-actions"><Link href="/admin/flows/upload" className="admin-outline-button">Upload JSON</Link><Link href="/admin/flows/new" className="admin-primary-button">Create a flow</Link></div>
       </section>
       <section className="admin-stats" aria-label="Workspace summary">
         <div className="admin-stat"><span>Available flows</span><strong>{flows.length}</strong><small>Configurations detected</small></div>
@@ -25,10 +27,11 @@ export default function AdminPage() {
         <div className="admin-flow-list">
           {flows.map(({ id, config }) => (
             <article className="admin-flow-row" key={id}>
-              <div className="admin-flow-symbol">{id.includes('flight') ? '✈' : id.includes('hotel') ? '⌂' : id.includes('movie') ? '▣' : id.includes('railway') ? '↗' : '◇'}</div>
+              <div className="admin-flow-symbol">{config.icon ?? '?'}</div>
               <div className="admin-flow-info"><h3>{config.flowTitle}</h3><p><code>{id}</code> <span>·</span> {config.steps.length} {config.steps.length === 1 ? 'step' : 'steps'}</p></div>
               <span className="admin-status"><i /> Available</span>
               <Link href={`/flow/${id}`} className="admin-outline-button">Preview ↗</Link>
+              {!PROTECTED_FLOWS.has(id) && <DeleteFlowButton id={id} title={config.flowTitle} />}
             </article>
           ))}
         </div>

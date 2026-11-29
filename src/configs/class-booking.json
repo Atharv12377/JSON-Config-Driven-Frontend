@@ -92,5 +92,12 @@
       ],
       "transitions": []
     }
-  ]
+  ],
+  "brand": {
+    "name": "Classes",
+    "primaryColor": "#28637d"
+  },
+  "icon": "?",
+  "description": "Find a class session and see how many seats are still available.",
+  "listedOnMarketplace": true
 }

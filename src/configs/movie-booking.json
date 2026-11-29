@@ -141,5 +141,12 @@
       ],
       "transitions": []
     }
-  ]
+  ],
+  "brand": {
+    "name": "Cinema",
+    "primaryColor": "#6942a0"
+  },
+  "icon": "?",
+  "description": "Choose a theater and showtime, then reserve a specific seat.",
+  "listedOnMarketplace": true
 }

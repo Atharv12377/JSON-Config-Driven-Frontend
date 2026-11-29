@@ -116,8 +116,6 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .booking-card:hover { transform: translateY(-4px); border-color: #c5d7fb; box-shadow: var(--shadow-md); }
 .booking-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .booking-icon { display: grid; place-items: center; width: 43px; height: 43px; color: var(--blue); background: #edf3ff; border-radius: 13px; font-size: 23px; }
-.booking-card-2 .booking-icon { color: #178566; background: #eaf7f2; }
-.booking-card-3 .booking-icon { color: #7764c8; background: #f1efff; }
 .card-tag { padding: 5px 8px; border-radius: 6px; color: #708098; background: #f5f7fb; font-size: 8px; font-weight: 800; letter-spacing: .8px; }
 .booking-card h3 { margin: 0 0 7px; font-family: var(--display); font-size: 19px; letter-spacing: -.5px; }
 .booking-card-description { margin: 0 0 19px; color: var(--muted); font-size: 11px; line-height: 1.75; }

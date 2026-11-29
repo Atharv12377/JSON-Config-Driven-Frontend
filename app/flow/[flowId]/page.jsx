@@ -5,12 +5,6 @@ import { getFlowConfigs, getFlowConfigById } from '../../../src/lib/flowRegistry
 
 export const dynamic = 'force-dynamic';
 
-const FLOW_DETAILS = {
-  'flight-booking': { icon: '✈', eyebrow: 'TRAVEL PLANNER', note: 'A few details and you are on your way.', benefits: ['Guided step-by-step journey', 'Input validation along the way', 'Review before submitting'] },
-  'hotel-booking': { icon: '⌂', eyebrow: 'STAY PLANNER', note: 'Shape your stay around the details that matter.', benefits: ['Flexible stay details', 'Guest and room preferences', 'Review before submitting'] },
-  'movie-booking': { icon: '▣', eyebrow: 'MOVIE PLANNER', note: 'A different booking experience, powered by the same engine.', benefits: ['Config-driven form fields', 'Step-based navigation', 'Review before submitting'] },
-};
-
 // Keeps known config routes discoverable during production builds. The route is
 // also dynamically rendered, so a new JSON file can be picked up after restart.
 export function generateStaticParams() {
@@ -23,15 +17,10 @@ export default async function BookingFlowPage({ params }) {
   if (!flow) notFound();
 
   const { config } = flow;
-  const details = FLOW_DETAILS[flowId] || {
-    icon: '◇',
-    eyebrow: 'BOOKING PLANNER',
-    note: `Complete the steps to review your ${config.flowTitle.toLowerCase()} details.`,
-    benefits: ['Guided step-by-step journey', 'Input validation along the way', 'Review before submitting'],
-  };
+  const benefits = config.benefits ?? ['Guided step-by-step journey', 'Review before submitting'];
 
   return (
-    <main className="flow-site-shell">
+    <main className="flow-site-shell" style={{ "--blue": config.brand?.primaryColor }}>
       <header className="site-header flow-site-header">
         <Link href="/" className="brand" aria-label="FlowEngine home"><span className="brand-mark">f</span><span>flow<span className="brand-light">engine</span></span></Link>
         <nav className="top-nav" aria-label="Main navigation"><Link href="/#booking-options">Booking flows</Link><Link href="/#how-it-works">How it works</Link></nav>
@@ -41,14 +30,14 @@ export default async function BookingFlowPage({ params }) {
       <div className="flow-page-layout">
         <aside className="flow-aside">
           <Link href="/" className="back-to-flows"><span aria-hidden="true">←</span> All booking flows</Link>
-          <div className="flow-aside-icon">{details.icon}</div>
-          <p className="section-kicker">{details.eyebrow}</p>
+          <div className="flow-aside-icon">{config.icon ?? '?'}</div>
+          <p className="section-kicker">{config.brand?.name ?? 'Booking planner'}</p>
           <h1 className="flow-aside-title">{config.flowTitle}</h1>
-          <p className="flow-aside-description">{details.note}</p>
+          <p className="flow-aside-description">{config.description ?? 'Choose your details and review your booking.'}</p>
           <div className="aside-rule" />
           <p className="aside-list-heading">WHAT TO EXPECT</p>
-          <ul className="aside-benefits">{details.benefits.map((benefit) => <li key={benefit}><span>✓</span>{benefit}</li>)}</ul>
-          <div className="aside-help"><span className="help-mark">i</span><p><strong>Demo experience</strong><br />This flow demonstrates the booking process. It does not create a real reservation or take payment.</p></div>
+          <ul className="aside-benefits">{benefits.map((benefit) => <li key={benefit}><span>✓</span>{benefit}</li>)}</ul>
+          <div className="aside-help"><span className="help-mark">i</span><p><strong>Demo experience</strong><br />{config.bookingRules ? 'Reservations are saved in this demo.' : 'This flow simulates booking requests.'}</p></div>
         </aside>
 
         <section className="flow-main-content" aria-label={`${config.flowTitle} form`}>

@@ -135,5 +135,12 @@
       ],
       "transitions": []
     }
-  ]
+  ],
+  "brand": {
+    "name": "Hotels",
+    "primaryColor": "#28775f"
+  },
+  "icon": "?",
+  "description": "Find a hotel, choose your stay dates, and check room availability.",
+  "listedOnMarketplace": true
 }
