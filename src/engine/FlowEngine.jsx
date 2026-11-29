@@ -25,7 +25,7 @@ const FIELD_REGISTRY = {
 
 export function FlowEngine({ config }) {
   const {
-    currentStep, formData, errors, history, isSubmitted, isSubmitting,
+    currentStep, formData, errors, history, isSubmitted, reference, isSubmitting,
     submitError, updateField, goNext, goBack, submit,
   } = useFlowState(config);
   const availabilityField = currentStep?.fields.find((field) => field.availability);
@@ -39,10 +39,10 @@ export function FlowEngine({ config }) {
     return (
       <section className="engine-confirmed" aria-live="polite">
         <div className="confirmed-check" aria-label="Request accepted" />
-        <h2 className="confirmed-title">Booking request received</h2>
+        <h2 className="confirmed-title">{config.bookingRules ? 'Booking confirmed' : 'Booking request received'}</h2>
         <p className="confirmed-sub">
-          Your {config.flowTitle.toLowerCase()} request was accepted by the demo API.
-          This prototype does not make a real reservation or process a payment.
+          {config.bookingRules ? 'Your booking was saved.' : 'The demo API received your request.'}
+          {reference && <> Reference <strong>{reference}</strong>.</>}
         </p>
         <hr className="confirmed-divider" />
         <p className="confirmed-summary-label">Request summary</p>

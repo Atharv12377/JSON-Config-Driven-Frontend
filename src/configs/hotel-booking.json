@@ -1,87 +1,120 @@
 {
   "flowId": "hotel-booking",
   "flowTitle": "Hotel Booking",
-  "submitEndpoint": "/api/mock/hotels",
+  "submitEndpoint": "/api/bookings",
+  "bookingRules": {
+    "resourceField": "roomType",
+    "scopeFields": [
+      "city",
+      "hotel",
+      "checkIn"
+    ]
+  },
   "steps": [
     {
-      "stepId": "destination",
-      "title": "Where are you staying?",
+      "stepId": "location",
+      "title": "Choose a hotel",
       "fields": [
         {
           "fieldId": "city",
-          "fieldType": "text",
-          "label": "City or Hotel Name",
-          "placeholder": "e.g. Paris, France",
+          "fieldType": "dropdown",
+          "label": "City",
           "required": true,
-          "minLength": 2
+          "options": [
+            {
+              "value": "Mumbai",
+              "label": "Mumbai"
+            },
+            {
+              "value": "Pune",
+              "label": "Pune"
+            },
+            {
+              "value": "Bengaluru",
+              "label": "Bengaluru"
+            }
+          ]
+        },
+        {
+          "fieldId": "hotel",
+          "fieldType": "dropdown",
+          "label": "Hotel",
+          "required": true,
+          "options": [
+            {
+              "value": "City Inn",
+              "label": "City Inn"
+            },
+            {
+              "value": "Garden Suites",
+              "label": "Garden Suites"
+            }
+          ]
         }
       ],
       "transitions": [
         {
-          "target": "stay-dates"
+          "target": "dates"
         }
       ]
     },
     {
-      "stepId": "stay-dates",
-      "title": "When are you staying?",
+      "stepId": "dates",
+      "title": "Choose stay dates",
       "fields": [
         {
           "fieldId": "checkIn",
           "fieldType": "date",
-          "label": "Check-In Date",
+          "label": "Check-in",
           "required": true
         },
         {
           "fieldId": "checkOut",
           "fieldType": "date",
-          "label": "Check-Out Date",
+          "label": "Check-out",
           "required": true,
           "afterField": "checkIn"
         }
       ],
       "transitions": [
         {
-          "target": "room-details"
+          "target": "room"
         }
       ]
     },
     {
-      "stepId": "room-details",
-      "title": "Room preferences",
+      "stepId": "room",
+      "title": "Choose a room type",
       "fields": [
         {
           "fieldId": "roomType",
-          "fieldType": "dropdown",
-          "label": "Room Type",
+          "fieldType": "slotPicker",
+          "label": "Room type",
           "required": true,
           "options": [
             {
               "value": "standard",
-              "label": "Standard Room"
+              "label": "Standard",
+              "capacity": 10
             },
             {
               "value": "deluxe",
-              "label": "Deluxe Room"
+              "label": "Deluxe",
+              "capacity": 5
             },
             {
               "value": "suite",
-              "label": "Suite"
-            },
-            {
-              "value": "family",
-              "label": "Family Room"
+              "label": "Suite",
+              "capacity": 2
             }
-          ]
-        },
-        {
-          "fieldId": "guests",
-          "fieldType": "stepper",
-          "label": "Number of Guests",
-          "min": 1,
-          "max": 6,
-          "defaultValue": 1,
-          "required": true
+          ],
+          "availability": {
+            "dependsOn": [
+              "city",
+              "hotel",
+              "checkIn"
+            ]
+          }
         }
       ],
       "transitions": [
@@ -97,7 +130,7 @@
         {
           "fieldId": "summary",
           "fieldType": "summary",
-          "label": "Booking Summary"
+          "label": "Booking summary"
         }
       ],
       "transitions": []

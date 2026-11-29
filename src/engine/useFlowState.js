@@ -20,6 +20,7 @@ function createFlowStore(config) {
     history: [],
     errors: {},
     isSubmitted: false,
+    reference: '',
     isSubmitting: false,
     submitError: '',
     updateField: (fieldId, value) => set((state) => {
@@ -82,7 +83,7 @@ function createFlowStore(config) {
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'The booking request could not be submitted.');
-        set({ isSubmitted: true, isSubmitting: false });
+        set({ isSubmitted: true, isSubmitting: false, reference: result.reference });
       } catch (error) {
         set({ isSubmitting: false, submitError: error instanceof Error ? error.message : 'Unexpected submission error.' });
       }
@@ -98,6 +99,7 @@ export function useFlowState(config) {
   const history = useStore(store, (state) => state.history);
   const errors = useStore(store, (state) => state.errors);
   const isSubmitted = useStore(store, (state) => state.isSubmitted);
+  const reference = useStore(store, (state) => state.reference);
   const isSubmitting = useStore(store, (state) => state.isSubmitting);
   const submitError = useStore(store, (state) => state.submitError);
   const updateField = useStore(store, (state) => state.updateField);
@@ -106,5 +108,5 @@ export function useFlowState(config) {
   const submit = useStore(store, (state) => state.submit);
   const currentStep = config.steps.find((step) => step.stepId === currentStepId);
 
-  return { currentStep, formData, errors, history, isSubmitted, isSubmitting, submitError, updateField, goNext, goBack, submit };
+  return { currentStep, formData, errors, history, isSubmitted, reference, isSubmitting, submitError, updateField, goNext, goBack, submit };
 }
