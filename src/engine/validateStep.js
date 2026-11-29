@@ -1,56 +1,57 @@
-/**
- * validateStep.js
- *
- * Plain-JS validation — no Zod, no third-party library.
- * This is intentionally simple and readable.
- *
- * Given:
- *   - fields:    the fields[] array from the current step's config
- *   - formData:  the current key→value map of user-entered data
- *
- * Returns:
- *   An object mapping fieldId → error message string.
- *   If a field has no error, it won't appear in the object.
- *   An empty object ({}) means the step is valid.
- *
- * Supported validation rules (all read directly from the field's JSON config):
- *   required    — field must have a non-empty value
- *   minLength   — string must be at least N characters
- *   maxLength   — string must be at most N characters
- *   min         — number must be >= N
- *   max         — number must be <= N
- */
+import { z } from 'zod';
+
+/** Validate the active step from rules declared in its JSON configuration. */
 export function validateStep(fields, formData) {
   const errors = {};
 
   for (const field of fields) {
-    // Summary fields are display-only — nothing to validate
     if (field.fieldType === 'summary') continue;
 
-    const value = formData[field.fieldId];
-    const isEmpty = value === undefined || value === null || String(value).trim() === '';
-
+    const rawValue = formData[field.fieldId];
+    const isEmpty = rawValue === undefined || rawValue === null || String(rawValue).trim() === '';
     if (field.required && isEmpty) {
       errors[field.fieldId] = `${field.label} is required.`;
-      continue; // no point running further checks on an empty value
+      continue;
+    }
+    if (isEmpty) continue;
+
+    let schema = z.union([z.string(), z.number(), z.boolean()]);
+    if (field.fieldType === 'stepper') {
+      schema = z.coerce.number({ error: `${field.label} must be a number.` });
+      if (field.min !== undefined) schema = schema.refine((value) => value >= field.min, `${field.label} must be at least ${field.min}.`);
+      if (field.max !== undefined) schema = schema.refine((value) => value <= field.max, `${field.label} must be ${field.max} or fewer.`);
+    } else if (typeof rawValue === 'string') {
+      schema = z.string();
+      if (field.minLength !== undefined) schema = schema.min(field.minLength, `${field.label} must be at least ${field.minLength} characters.`);
+      if (field.maxLength !== undefined) schema = schema.max(field.maxLength, `${field.label} must be ${field.maxLength} characters or fewer.`);
+      if (field.pattern) {
+        try { schema = schema.regex(new RegExp(field.pattern), `${field.label} has an invalid format.`); } catch { /* Config schema catches invalid patterns on the server. */ }
+      }
+      if (field.fieldType === 'date') {
+        schema = schema.refine((value) => !Number.isNaN(Date.parse(value)), `${field.label} must be a valid date.`);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        schema = schema.refine((value) => new Date(`${value}T00:00:00`) >= today, `${field.label} cannot be in the past.`);
+      }
+      if (field.options) {
+        const allowed = new Set(field.options.map((option) => String(option.value)));
+        schema = schema.refine((value) => allowed.has(value), `Select a valid ${field.label.toLowerCase()}.`);
+      }
     }
 
-    if (!isEmpty) {
-      // String-length checks
-      if (field.minLength !== undefined && String(value).length < field.minLength) {
-        errors[field.fieldId] = `${field.label} must be at least ${field.minLength} characters.`;
-      }
-      if (field.maxLength !== undefined && String(value).length > field.maxLength) {
-        errors[field.fieldId] = `${field.label} must be ${field.maxLength} characters or fewer.`;
-      }
+    const result = schema.safeParse(rawValue);
+    if (!result.success) errors[field.fieldId] = result.error.issues[0]?.message || `${field.label} is invalid.`;
 
-      // Numeric range checks (used by NumberStepperField)
-      if (field.min !== undefined && Number(value) < field.min) {
-        errors[field.fieldId] = `${field.label} must be at least ${field.min}.`;
-      }
-      if (field.max !== undefined && Number(value) > field.max) {
-        errors[field.fieldId] = `${field.label} must be ${field.max} or fewer.`;
-      }
+    if (field.fieldType === 'date' && field.afterField && formData[field.afterField] && rawValue <= formData[field.afterField]) {
+      errors[field.fieldId] = `${field.label} must be after ${field.afterField.replace(/([A-Z])/g, ' $1').toLowerCase()}.`;
+    }
+  }
+
+  // Catch common cross-field date mistakes only when both fields are on this step.
+  const dates = fields.filter((field) => field.fieldType === 'date');
+  for (const field of dates) {
+    if (field.afterField && formData[field.fieldId] && formData[field.afterField] && formData[field.fieldId] <= formData[field.afterField]) {
+      errors[field.fieldId] = `${field.label} must be after the previous date.`;
     }
   }
 

@@ -13,14 +13,24 @@
           "label": "Trip Type",
           "required": true,
           "options": [
-            { "value": "one-way", "label": "One-Way" },
-            { "value": "round-trip", "label": "Round-Trip" }
+            {
+              "value": "one-way",
+              "label": "One-Way"
+            },
+            {
+              "value": "round-trip",
+              "label": "Round-Trip"
+            }
           ]
         }
       ],
       "transitions": [
         {
-          "condition": { "field": "tripType", "operator": "eq", "value": "round-trip" },
+          "condition": {
+            "field": "tripType",
+            "operator": "eq",
+            "value": "round-trip"
+          },
           "target": "route"
         },
         {
@@ -51,7 +61,11 @@
       ],
       "transitions": [
         {
-          "condition": { "field": "tripType", "operator": "eq", "value": "round-trip" },
+          "condition": {
+            "field": "tripType",
+            "operator": "eq",
+            "value": "round-trip"
+          },
           "target": "travel-dates-return"
         },
         {
@@ -71,7 +85,9 @@
         }
       ],
       "transitions": [
-        { "target": "passenger-details" }
+        {
+          "target": "passenger-details"
+        }
       ]
     },
     {
@@ -88,11 +104,14 @@
           "fieldId": "returnDate",
           "fieldType": "date",
           "label": "Return Date",
-          "required": true
+          "required": true,
+          "afterField": "departureDate"
         }
       ],
       "transitions": [
-        { "target": "passenger-details" }
+        {
+          "target": "passenger-details"
+        }
       ]
     },
     {
@@ -119,7 +138,9 @@
         }
       ],
       "transitions": [
-        { "target": "summary" }
+        {
+          "target": "summary"
+        }
       ]
     },
     {

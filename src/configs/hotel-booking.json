@@ -17,7 +17,9 @@
         }
       ],
       "transitions": [
-        { "target": "stay-dates" }
+        {
+          "target": "stay-dates"
+        }
       ]
     },
     {
@@ -34,11 +36,14 @@
           "fieldId": "checkOut",
           "fieldType": "date",
           "label": "Check-Out Date",
-          "required": true
+          "required": true,
+          "afterField": "checkIn"
         }
       ],
       "transitions": [
-        { "target": "room-details" }
+        {
+          "target": "room-details"
+        }
       ]
     },
     {
@@ -51,10 +56,22 @@
           "label": "Room Type",
           "required": true,
           "options": [
-            { "value": "standard", "label": "Standard Room" },
-            { "value": "deluxe", "label": "Deluxe Room" },
-            { "value": "suite", "label": "Suite" },
-            { "value": "family", "label": "Family Room" }
+            {
+              "value": "standard",
+              "label": "Standard Room"
+            },
+            {
+              "value": "deluxe",
+              "label": "Deluxe Room"
+            },
+            {
+              "value": "suite",
+              "label": "Suite"
+            },
+            {
+              "value": "family",
+              "label": "Family Room"
+            }
           ]
         },
         {
@@ -68,7 +85,9 @@
         }
       ],
       "transitions": [
-        { "target": "summary" }
+        {
+          "target": "summary"
+        }
       ]
     },
     {
