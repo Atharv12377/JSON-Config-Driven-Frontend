@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { FlowEngine } from '../engine/FlowEngine';
 import flightConfig from '../configs/flight-booking.json';
 import hotelConfig  from '../configs/hotel-booking.json';

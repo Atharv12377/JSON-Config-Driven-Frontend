@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withApiLog } from '../../../src/lib/apiLog.js';
 import { z } from 'zod';
 import { getFlowConfigById } from '../../../src/lib/flowRegistry.js';
 import { saveBooking } from '../../../src/lib/bookingStore.js';
@@ -11,7 +12,7 @@ const requestSchema = z.object({
   booking: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
 });
 
-export async function POST(request) {
+async function handlePOST(request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Send a valid flow ID and booking.' }, { status: 400 });
   const { flowId, booking } = parsed.data;
@@ -50,3 +51,5 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Unable to save the booking.' }, { status: 500 });
   }
 }
+
+export const POST = withApiLog('/api/bookings', handlePOST);

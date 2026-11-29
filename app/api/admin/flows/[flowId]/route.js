@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withApiLog } from '../../../../../src/lib/apiLog.js';
 import { unlinkSync } from 'node:fs';
 import path from 'node:path';
 
@@ -6,7 +7,7 @@ export const runtime = 'nodejs';
 const CONFIG_DIR = path.join(process.cwd(), 'src', 'configs');
 import { PROTECTED_FLOWS } from '../../../../../src/lib/protectedFlows.js';
 
-export async function DELETE(_request, { params }) {
+async function handleDELETE(_request, { params }) {
   const { flowId } = await params;
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(flowId)) {
     return NextResponse.json({ error: 'Invalid flow ID.' }, { status: 400 });
@@ -22,3 +23,5 @@ export async function DELETE(_request, { params }) {
     return NextResponse.json({ error: 'Could not delete the flow.' }, { status: 500 });
   }
 }
+
+export const DELETE = withApiLog('/api/admin/flows/[flowId]', handleDELETE);

@@ -27,5 +27,5 @@ export function useAvailability(flowId, field, formData) {
   if (!ready) return { waiting: true, message: 'Complete the availability details first.' };
   if (result?.url !== url) return { waiting: true, message: 'Checking availability…' };
   if (result.error) return { waiting: true, message: result.error };
-  return { used: result.used };
+  return { used: Object.assign(Object.create(null), result.used) };
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { logApiResponse } from './src/lib/apiLog.js';
 
 export function middleware(request) {
   const password = process.env.ADMIN_PASSWORD;
@@ -13,7 +14,9 @@ export function middleware(request) {
   }
 
   const headers = { 'WWW-Authenticate': 'Basic realm="FlowEngine Admin", charset="UTF-8"', 'Cache-Control': 'no-store' };
-  return NextResponse.json({ error: 'Admin password required.' }, { status: 401, headers });
+  const response = NextResponse.json({ error: 'Admin password required.' }, { status: 401, headers });
+  const route = request.nextUrl.pathname;
+  return route.startsWith('/api/admin/') ? logApiResponse('/api/admin/:path*', response) : response;
 }
 
 export const config = { matcher: ['/admin/:path*', '/api/admin/:path*'] };

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { withApiLog } from '../../../../src/lib/apiLog.js';
 import { z } from 'zod';
 
 const bookingRequestSchema = z.object({
@@ -6,7 +7,7 @@ const bookingRequestSchema = z.object({
   booking: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).or(z.record(z.string(), z.unknown())),
 });
 
-export async function POST(request, { params }) {
+async function handlePOST(request, { params }) {
   const { resource } = await params;
   let body;
   try {
@@ -29,3 +30,5 @@ export async function POST(request, { params }) {
     message: 'Demo booking request accepted. No real reservation was created.',
   }, { status: 201 });
 }
+
+export const POST = withApiLog('/api/mock/[resource]', handlePOST);

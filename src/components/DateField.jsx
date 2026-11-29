@@ -1,6 +1,15 @@
-export function DateField({ field, value = '', onChange, error, formData = {} }) {
+import { useSyncExternalStore } from 'react';
+
+const subscribe = () => () => {};
+const serverDate = () => undefined;
+
+function currentLocalDate() {
   const now = new Date();
-  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+export function DateField({ field, value = '', onChange, error, formData = {} }) {
+  const localToday = useSyncExternalStore(subscribe, currentLocalDate, serverDate);
 
   const afterValue = field.afterField ? formData[field.afterField] : '';
   const minDate = afterValue

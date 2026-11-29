@@ -1,14 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FlowEngine } from '../../../src/engine/FlowEngine';
-import { getFlowConfigs, getFlowConfigById } from '../../../src/lib/flowRegistry.js';
+import { FlowErrorBoundary } from '../../../src/engine/FlowErrorBoundary';
+import { getFlowConfigById } from '../../../src/lib/flowRegistry.js';
 
 export const dynamic = 'force-dynamic';
 
-// Keeps known config routes discoverable during production builds. The route is
-// also dynamically rendered, so a new JSON file can be picked up after restart.
-export function generateStaticParams() {
-  return getFlowConfigs().map(({ id }) => ({ flowId: id }));
+// oxlint-disable-next-line react/only-export-components -- Next.js reads this route export.
+export async function generateMetadata({ params }) {
+  const { flowId } = await params;
+  const { config } = getFlowConfigById(flowId) ?? {};
+  if (!config) return {};
+  return {
+    title: config.flowTitle,
+    description: config.description || `Book through the ${config.flowTitle} guided form.`,
+  };
 }
 
 export default async function BookingFlowPage({ params }) {
@@ -22,7 +28,7 @@ export default async function BookingFlowPage({ params }) {
   return (
     <main className="flow-site-shell" style={{ "--blue": config.brand?.primaryColor }}>
       <header className="site-header flow-site-header">
-        <Link href="/" className="brand" aria-label="FlowEngine home"><span className="brand-mark">f</span><span>flow<span className="brand-light">engine</span></span></Link>
+        <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">f</span><span>flow<span className="brand-light">engine</span></span></Link>
         <nav className="top-nav" aria-label="Main navigation"><Link href="/#booking-options">Booking flows</Link><Link href="/#how-it-works">How it works</Link></nav>
         <Link href="/" className="header-back-link"><span aria-hidden="true">←</span> All experiences</Link>
       </header>
@@ -42,7 +48,7 @@ export default async function BookingFlowPage({ params }) {
 
         <section className="flow-main-content" aria-label={`${config.flowTitle} form`}>
           <div className="flow-main-heading"><div><span className="section-kicker">YOUR DETAILS</span><h2>Let's get started</h2></div><span className="secure-note"><span>✓</span> Guided booking</span></div>
-          <div className="flow-page-body"><FlowEngine key={flowId} config={config} /></div>
+          <div className="flow-page-body"><FlowErrorBoundary key={flowId}><FlowEngine config={config} /></FlowErrorBoundary></div>
           <p className="flow-privacy-note"><span>◇</span> Your entries are used for this demo flow only.</p>
         </section>
       </div>

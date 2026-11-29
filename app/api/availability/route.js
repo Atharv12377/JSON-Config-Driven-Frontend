@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
+import { withApiLog } from '../../../src/lib/apiLog.js';
 import { getFlowConfigById } from '../../../src/lib/flowRegistry.js';
 import { readBookings, usedUnits } from '../../../src/lib/bookingStore.js';
 
 export const dynamic = 'force-dynamic';
 
-export function GET(request) {
+function handleGET(request) {
   const query = new URL(request.url).searchParams;
   const flowId = query.get('flowId');
   const field = query.get('field');
@@ -24,3 +25,5 @@ export function GET(request) {
     return NextResponse.json({ error: 'Unable to load availability.' }, { status: 500 });
   }
 }
+
+export const GET = withApiLog('/api/availability', handleGET);

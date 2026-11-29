@@ -22,8 +22,8 @@ export default function HomePage() {
   return (
     <main className="site-shell home-page">
       <header className="site-header">
-        <Link href="/" className="brand" aria-label="FlowEngine home">
-          <span className="brand-mark">f</span>
+        <Link href="/" className="brand">
+          <span className="brand-mark" aria-hidden="true">f</span>
           <span>flow<span className="brand-light">engine</span></span>
         </Link>
         <nav className="top-nav" aria-label="Main navigation">
