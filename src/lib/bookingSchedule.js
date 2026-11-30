@@ -1,3 +1,5 @@
+import { catalogLabel } from './flowLayout.js';
+
 export const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const dayMs = 86400000;
 const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
@@ -100,7 +102,7 @@ export function bookingChoices(config, filters, now = Date.now()) {
     case 'hotel':
       if (!resource || !allowedStart(config, start, null, now) || !(dateNumber(end) > dateNumber(start))) return [];
       return config.catalog.filter(({ id }) => resource.catalogIds.includes(id)).map((item) => ({
-        value: item.id, label: item.price === undefined ? item.name : item.name + ' · ' + item.price,
+        value: item.id, label: catalogLabel(item),
         capacity: item.unitsTotal, scope: { resourceId, start },
       }));
     default:

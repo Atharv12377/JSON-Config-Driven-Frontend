@@ -1,5 +1,12 @@
 const option = (value, label) => ({ value, label });
-const named = ({ id, name, price, durationMinutes }) => option(id, [name, price, durationMinutes && durationMinutes + ' min'].filter((value) => value !== undefined).join(' · '));
+export function catalogLabel({ name, price, durationMinutes }) {
+  const details = [name];
+  if (price !== undefined) details.push('Price: ' + price);
+  if (durationMinutes !== undefined) details.push('Duration: ' + durationMinutes + ' min');
+  return details.join(' · ');
+}
+
+const named = (item) => option(item.id, catalogLabel(item));
 const field = (fieldId, label, fieldType, extras = {}) => ({ fieldId, label, fieldType, required: true, ...extras });
 const select = (id, label, options) => field(id, label, 'dropdown', { options });
 const dynamic = (id, label, filters, extras = {}) => field(id, label, 'slotPicker', { options: [], availability: filters, ...extras });
